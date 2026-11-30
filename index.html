@@ -163,7 +163,7 @@
         </div>
     </header>
 
-    <!-- Notificación Toast / Mensaje Flotante (Reemplaza alert) -->
+    <!-- Notificación Toast / Mensaje Flotante -->
     <div id="toast-box" class="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300">
         <div id="toast-content" class="px-4 py-2.5 rounded-lg bg-[#12122b] border-2 border-cyan-400 text-cyan-200 font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(0,243,255,0.6)] flex items-center gap-2">
             <span id="toast-icon">⚡</span>
@@ -171,7 +171,7 @@
         </div>
     </div>
 
-    <!-- Modal Informativo para Compartir Enlace (Evita error 404 de URLs temporales de vista previa) -->
+    <!-- Modal Informativo para Compartir Enlace -->
     <div id="share-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="w-full max-w-lg rounded-2xl bg-[#0c0c24] p-5 sm:p-6 box-glow-cyan space-y-4 text-left">
             <div class="flex items-center justify-between border-b border-cyan-500/40 pb-3">
@@ -184,7 +184,7 @@
             </div>
 
             <div id="share-modal-body" class="space-y-3 text-xs sm:text-sm text-gray-200 leading-relaxed">
-                <!-- Contenido dinámico según entorno público o vista previa -->
+                <!-- Contenido dinámico -->
             </div>
 
             <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-cyan-500/30">
@@ -217,7 +217,7 @@
                     EDICIÓN ESPECIAL CCH UNAM
                 </p>
 
-                <!-- Mini Canvas Decorativo / Vista previa de nave -->
+                <!-- Mini Canvas Decorativo -->
                 <div class="w-full max-w-md mx-auto h-28 sm:h-32 rounded-xl bg-[#050510] border border-cyan-500/40 mb-5 relative overflow-hidden flex items-center justify-center">
                     <canvas id="menu-canvas" class="w-full h-full block"></canvas>
                     <div class="absolute bottom-2 right-3 text-[10px] text-cyan-400/80 font-arcade animate-blink">
@@ -244,7 +244,6 @@
                         </span>
                     </div>
                     <div id="menu-leaderboard-list" class="space-y-1.5 text-xs sm:text-sm max-h-56 overflow-y-auto pr-1">
-                        <!-- Llenado dinámicamente -->
                         <div class="text-cyan-400 animate-pulse py-4 font-arcade text-[10px]">CARGANDO PUNTAJES...</div>
                     </div>
                 </div>
@@ -298,7 +297,6 @@
         <section id="screen-game" class="hidden w-full max-w-4xl flex flex-col space-y-3">
             <!-- HUD Superior del Juego -->
             <div class="w-full rounded-xl bg-[#0b0b20] border-2 border-cyan-500/60 p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-[0_0_15px_rgba(0,243,255,0.2)]">
-                <!-- Vidas -->
                 <div class="flex items-center gap-2">
                     <span class="font-arcade text-[9px] sm:text-[10px] text-gray-400">VIDAS:</span>
                     <div id="hud-lives" class="flex items-center gap-1 text-base sm:text-lg">
@@ -306,7 +304,6 @@
                     </div>
                 </div>
 
-                <!-- Nivel y Progreso -->
                 <div class="text-center">
                     <div id="hud-level" class="font-arcade text-[9px] sm:text-[11px] text-pink-400 text-glow-pink">
                         NIVEL 1: CONDICIONAMIENTO
@@ -316,7 +313,6 @@
                     </div>
                 </div>
 
-                <!-- Puntaje y Combo -->
                 <div class="flex items-center gap-3">
                     <div id="hud-combo-badge" class="px-2 py-1 rounded bg-yellow-950 border border-yellow-400 font-arcade text-[9px] sm:text-[10px] text-yellow-300">
                         COMBO x1
@@ -332,12 +328,10 @@
             <div id="canvas-wrapper" class="w-full h-36 sm:h-44 rounded-xl bg-[#04040e] border-2 border-purple-500/60 relative overflow-hidden shadow-[inset_0_0_25px_rgba(184,41,234,0.3)]">
                 <canvas id="game-canvas" class="w-full h-full block"></canvas>
                 
-                <!-- Etiqueta de Enemigo / Concepto en pantalla -->
                 <div class="absolute top-2 left-3 px-2 py-0.5 rounded bg-black/70 border border-pink-500/50 text-[10px] sm:text-xs text-pink-300 font-bold">
                     👾 AMENAZA: <span id="enemy-name-tag">BLOQUEO SINÁPTICO</span>
                 </div>
 
-                <!-- Barra de Tiempo Arcade -->
                 <div class="absolute bottom-0 left-0 w-full h-2.5 bg-gray-900 border-t border-cyan-500/40">
                     <div id="timer-bar" class="h-full bg-gradient-to-r from-green-400 via-yellow-400 to-pink-500 transition-all duration-100" style="width: 100%;"></div>
                 </div>
@@ -356,12 +350,8 @@
                     Cargando pregunta...
                 </h3>
 
-                <!-- Grid de 4 Opciones -->
-                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
-                    <!-- Botones generados dinámicamente -->
-                </div>
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 pt-1"></div>
 
-                <!-- Caja de Retroalimentación Inmediata -->
                 <div id="feedback-box" class="hidden rounded-xl p-3.5 sm:p-4 border-2 space-y-2.5 transition-all">
                     <div class="flex items-center justify-between">
                         <span id="feedback-title" class="font-arcade text-xs sm:text-sm">¡IMPULSO SINÁPTICO EXITOSO!</span>
@@ -392,7 +382,6 @@
                 </h2>
             </div>
 
-            <!-- Resumen de Estadísticas -->
             <div class="grid grid-cols-3 gap-2 sm:gap-4 bg-[#070716] p-3.5 sm:p-4 rounded-xl border border-cyan-500/40">
                 <div>
                     <span class="block text-[10px] sm:text-xs text-gray-400">PUNTAJE FINAL</span>
@@ -408,7 +397,7 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN DE NUEVO RÉCORD TOP 10 (INGRESO DE 3 INICIALES) -->
+            <!-- SECCIÓN DE NUEVO RÉCORD TOP 10 -->
             <div id="new-record-box" class="hidden rounded-xl bg-gradient-to-b from-yellow-950/60 to-[#09091d] p-4 sm:p-6 box-glow-yellow space-y-4">
                 <div class="space-y-1">
                     <span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-arcade text-[9px] sm:text-[10px] animate-bounce">
@@ -422,23 +411,19 @@
                     </p>
                 </div>
 
-                <!-- Selector Estilo Máquina Recreativa de 3 Letras -->
                 <div class="flex items-center justify-center gap-3 sm:gap-5 py-2">
-                    <!-- Letra 1 -->
                     <div class="flex flex-col items-center gap-1.5">
                         <button type="button" data-idx="0" data-dir="1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▲</button>
                         <input id="initial-0" type="text" maxlength="1" value="A" class="initial-input w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-black border-2 border-yellow-400 text-center font-arcade text-2xl sm:text-3xl text-yellow-300 text-glow-yellow uppercase focus:outline-none focus:border-pink-500" />
                         <button type="button" data-idx="0" data-dir="-1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▼</button>
                     </div>
 
-                    <!-- Letra 2 -->
                     <div class="flex flex-col items-center gap-1.5">
                         <button type="button" data-idx="1" data-dir="1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▲</button>
                         <input id="initial-1" type="text" maxlength="1" value="A" class="initial-input w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-black border-2 border-yellow-400 text-center font-arcade text-2xl sm:text-3xl text-yellow-300 text-glow-yellow uppercase focus:outline-none focus:border-pink-500" />
                         <button type="button" data-idx="1" data-dir="-1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▼</button>
                     </div>
 
-                    <!-- Letra 3 -->
                     <div class="flex flex-col items-center gap-1.5">
                         <button type="button" data-idx="2" data-dir="1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▲</button>
                         <input id="initial-2" type="text" maxlength="1" value="A" class="initial-input w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-black border-2 border-yellow-400 text-center font-arcade text-2xl sm:text-3xl text-yellow-300 text-glow-yellow uppercase focus:outline-none focus:border-pink-500" />
@@ -451,12 +436,10 @@
                 </button>
             </div>
 
-            <!-- Mensaje si no alcanzó el Top 10 -->
             <div id="no-record-box" class="hidden p-3 rounded-xl bg-[#070716] border border-gray-700 text-xs sm:text-sm text-gray-300">
                 ¡Sigue repasando los conceptos de Aprendizaje y Memoria para entrar al Salón de la Fama!
             </div>
 
-            <!-- Botones Post-Partida -->
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 <button id="btn-play-again" class="btn-arcade w-full sm:w-auto px-6 py-3.5 rounded-xl bg-green-500 hover:bg-green-400 text-black font-arcade text-xs border-2 border-green-200 shadow-[0_0_15px_rgba(57,255,20,0.5)] cursor-pointer">
                     ↻ JUGAR DE NUEVO
@@ -468,7 +451,7 @@
         </section>
 
         <!-- ========================================== -->
-        <!-- PANTALLA 4: MODAL / VISTA DEDICADA TOP 10  -->
+        <!-- PANTALLA 4: VISTA DEDICADA TOP 10          -->
         <!-- ========================================== -->
         <section id="screen-leaderboard" class="hidden w-full max-w-2xl rounded-2xl bg-[#0c0c24]/95 p-5 sm:p-8 box-glow-yellow space-y-5">
             <div class="flex items-center justify-between border-b border-yellow-500/40 pb-3">
@@ -481,9 +464,7 @@
                 </button>
             </div>
 
-            <div id="full-leaderboard-list" class="space-y-2">
-                <!-- Generado dinámicamente -->
-            </div>
+            <div id="full-leaderboard-list" class="space-y-2"></div>
 
             <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-yellow-500/30 text-xs text-gray-400">
                 <span>Comparte el enlace con tu grupo para competir</span>
@@ -501,18 +482,13 @@
     </footer>
 
     <!-- ========================================== -->
-    <!-- SCRIPT PRINCIPAL Y FIREBASE FIRESTORE      -->
+    <!-- SCRIPT PRINCIPAL + GOOGLE APPS SCRIPT API  -->
     <!-- ========================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+    <script>
         // =========================================================================
         // 1. BANCO ACADÉMICO DE PREGUNTAS (38 PREGUNTAS - CCH UNAM PSICOLOGÍA II)
         // =========================================================================
         const QUESTION_BANK = [
-            // --- NIVEL 1: CONDICIONAMIENTO CLÁSICO Y OPERANTE (10 preguntas) ---
             {
                 level: 1,
                 category: "Condicionamiento Clásico",
@@ -653,8 +629,6 @@
                 correct: 1,
                 explanation: "En los programas de intervalo fijo, la respuesta aumenta aceleradamente justo antes de que se cumpla el tiempo establecido."
             },
-
-            // --- NIVEL 2: APRENDIZAJE SOCIAL Y COGNITIVO (9 preguntas) ---
             {
                 level: 2,
                 category: "Aprendizaje Social",
@@ -781,8 +755,6 @@
                 correct: 0,
                 explanation: "Una alta autoeficacia influye directamente en el esfuerzo, la perseverancia y el éxito académico del estudiante."
             },
-
-            // --- NIVEL 3: SISTEMAS Y TIPOS DE MEMORIA (10 preguntas) ---
             {
                 level: 3,
                 category: "Procesos de Memoria",
@@ -923,8 +895,6 @@
                 correct: 1,
                 explanation: "El repaso elaborativo relaciona la información nueva con conocimientos previos, logrando una huella mnésica más duradera."
             },
-
-            // --- NIVEL 4: OLVIDO Y BASES NEUROBIOLÓGICAS (9 preguntas) ---
             {
                 level: 4,
                 category: "Psicología del Olvido",
@@ -1054,7 +1024,7 @@
         ];
 
         // =========================================================================
-        // 2. SINTETIZADOR RETRO DE AUDIO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+        // 2. SINTETIZADOR RETRO DE AUDIO (WEB AUDIO API)
         // =========================================================================
         class RetroAudio {
             constructor() {
@@ -1095,7 +1065,7 @@
                     osc.start(this.ctx.currentTime + startTime);
                     osc.stop(this.ctx.currentTime + startTime + duration);
                 } catch (e) {
-                    // Ignorar si el navegador bloquea audio antes de interacción
+                    // Ignorar bloqueo previo de audio
                 }
             }
 
@@ -1110,7 +1080,6 @@
             }
 
             sfxLaserHit() {
-                // Disparo láser + explosión feliz
                 this.playTone(880, 'sawtooth', 0.12, 0, 0.14);
                 this.playTone(440, 'sawtooth', 0.12, 0.06, 0.14);
                 this.playTone(587.33, 'square', 0.12, 0.14, 0.14);
@@ -1140,156 +1109,126 @@
         const audio = new RetroAudio();
 
         // =========================================================================
-        // 3. PERSISTENCIA TOP 10 (FIREBASE FIRESTORE + RESPALDO LOCALSTORAGE)
+        // 3. RANKING GLOBAL VIA GOOGLE APPS SCRIPT + RESPALDO LOCAL
         // =========================================================================
-        const DEFAULT_SCORES = [
-            { initials: "CCH", score: 2850, level: 4, date: "UNAM" },
-            { initials: "PAV", score: 2600, level: 4, date: "UNAM" },
-            { initials: "SKI", score: 2400, level: 4, date: "UNAM" },
-            { initials: "BAN", score: 2150, level: 3, date: "UNAM" },
-            { initials: "EBB", score: 1900, level: 3, date: "UNAM" },
-            { initials: "KOH", score: 1650, level: 3, date: "UNAM" },
-            { initials: "TOL", score: 1400, level: 2, date: "UNAM" },
-            { initials: "BAD", score: 1150, level: 2, date: "UNAM" },
-            { initials: "THO", score: 900,  level: 2, date: "UNAM" },
-            { initials: "PSI", score: 650,  level: 1, date: "UNAM" }
-        ];
+        const RANKING_API_URL = "https://script.google.com/macros/s/AKfycbxrrQ27l0RiKCFCheoxWLyJNyvecSl0K9Nl8PRhFjMjprVTCldqh6MuqUsN84Qrap-I/exec";
+        const LOCAL_STORAGE_KEY = "neuro_arcade_cch_top10_cache_v1";
 
-        const LOCAL_STORAGE_KEY = "neuro_arcade_cch_top10_v1";
-        let leaderboardData = [...DEFAULT_SCORES];
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let useFirestore = false;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cch-unam-neuro-arcade';
+        let leaderboardData = [];
+
+        function normalizeScoreEntry(raw) {
+            const rawName = raw.initials ?? raw.nombre ?? "AAA";
+            const initials = String(rawName).trim().toUpperCase().slice(0, 6) || "AAA";
+            const score = Number(raw.score ?? raw.puntaje ?? 0) || 0;
+            const level = Number(raw.level ?? raw.nivel ?? 1) || 1;
+            const date = raw.date ?? raw.fecha ?? "";
+
+            return { initials, score, level, date };
+        }
 
         function loadLocalFallback() {
             try {
                 const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
+                    if (Array.isArray(parsed)) {
                         leaderboardData = parsed
+                            .map(normalizeScoreEntry)
                             .sort((a, b) => b.score - a.score)
                             .slice(0, 10);
                     }
                 }
             } catch (e) {
-                console.warn("No se pudo leer localStorage:", e);
+                console.warn("No se pudo leer caché local:", e);
             }
             renderLeaderboards();
         }
 
-        function saveLocalFallback(newList) {
+        function saveLocalFallback(list) {
             try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newList.slice(0, 10)));
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list.slice(0, 10)));
             } catch (e) {
-                console.warn("No se pudo guardar en localStorage:", e);
+                console.warn("No se pudo guardar caché local:", e);
             }
         }
 
-        async function initFirebaseRanking() {
+        async function fetchGlobalRanking() {
             const badge = document.getElementById("db-status-badge");
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    throw new Error("Configuración de Firebase no presente en entorno.");
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                // Regla 3: Autenticar primero antes de consultar
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                const resp = await fetch(`${RANKING_API_URL}?t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status}`);
                 }
 
-                if (!currentUser) throw new Error("Sin sesión de usuario");
+                const data = await resp.json();
+                if (Array.isArray(data)) {
+                    leaderboardData = data
+                        .map(normalizeScoreEntry)
+                        .sort((a, b) => b.score - a.score)
+                        .slice(0, 10);
+                    saveLocalFallback(leaderboardData);
+                }
 
-                useFirestore = true;
                 if (badge) {
-                    badge.textContent = "● ONLINE • TOP 10 GLOBAL";
+                    badge.textContent = "● ONLINE • RANKING GLOBAL";
                     badge.className = "text-[10px] px-2 py-0.5 rounded bg-green-950 text-green-300 border border-green-500/50";
                 }
-
-                // Regla 1 & 2: Ruta estricta pública sin orderBy/limit compuestos
-                const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'highscores');
-                onSnapshot(scoresCol, (snapshot) => {
-                    const fetched = [];
-                    snapshot.forEach((docSnap) => {
-                        const d = docSnap.data();
-                        if (d && typeof d.score === 'number' && d.initials) {
-                            fetched.push({
-                                initials: String(d.initials).substring(0, 3).toUpperCase(),
-                                score: Number(d.score),
-                                level: Number(d.level || 1),
-                                date: d.date || "CCH"
-                            });
-                        }
-                    });
-
-                    // Combinar con valores semilla si hay menos de 10 registros reales
-                    const combined = [...fetched];
-                    if (combined.length < 10) {
-                        for (const seed of DEFAULT_SCORES) {
-                            if (combined.length >= 10) break;
-                            combined.push(seed);
-                        }
-                    }
-
-                    combined.sort((a, b) => b.score - a.score);
-                    leaderboardData = combined.slice(0, 10);
-                    saveLocalFallback(leaderboardData);
-                    renderLeaderboards();
-                }, (err) => {
-                    console.warn("Error en listener de Firestore, usando respaldo local:", err);
-                    useFirestore = false;
-                    loadLocalFallback();
-                });
-
+                renderLeaderboards();
             } catch (error) {
-                console.info("Modo respaldo local activado:", error.message);
-                useFirestore = false;
+                console.warn("Fallo al leer ranking global, usando caché local:", error);
                 if (badge) {
-                    badge.textContent = "● RANKING LOCAL";
+                    badge.textContent = "● CACHÉ LOCAL";
+                    badge.className = "text-[10px] px-2 py-0.5 rounded bg-yellow-950 text-yellow-300 border border-yellow-500/50";
                 }
                 loadLocalFallback();
             }
         }
 
         async function submitHighScore(initials, score, level) {
-            const cleanInitials = initials.replace(/[^A-ZÑ]/gi, '').toUpperCase().padEnd(3, 'A').slice(0, 3);
+            const cleanInitials = String(initials || "AAA")
+                .replace(/[^A-ZÑ0-9 ]/gi, "")
+                .trim()
+                .toUpperCase()
+                .slice(0, 6) || "AAA";
+            const finalScore = Math.round(Number(score) || 0);
+            const finalLevel = Number(level) || 1;
             const today = new Date();
-            const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}`;
+            const dateStr = `${String(today.getDate()).padStart(2, "0")}/${String(today.getMonth() + 1).padStart(2, "0")}`;
 
-            const newEntry = {
-                initials: cleanInitials,
-                score: Math.round(score),
-                level: level,
-                date: dateStr,
-                createdAt: Date.now()
-            };
-
-            // Actualizar inmediatamente en memoria y localStorage
-            const updated = [...leaderboardData, newEntry]
+            // Actualización optimista inmediata en la interfaz
+            const optimistic = [
+                ...leaderboardData,
+                { initials: cleanInitials, score: finalScore, level: finalLevel, date: dateStr }
+            ]
                 .sort((a, b) => b.score - a.score)
                 .slice(0, 10);
-            leaderboardData = updated;
+            leaderboardData = optimistic;
             saveLocalFallback(leaderboardData);
             renderLeaderboards();
 
-            // Guardar en Firestore si está conectado
-            if (useFirestore && db && currentUser) {
-                try {
-                    const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'highscores');
-                    await addDoc(scoresCol, newEntry);
-                } catch (e) {
-                    console.warn("No se pudo sincronizar puntaje en la nube:", e);
-                }
+            try {
+                await fetch(RANKING_API_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        nombre: cleanInitials,
+                        initials: cleanInitials,
+                        puntaje: finalScore,
+                        score: finalScore,
+                        nivel: finalLevel,
+                        level: finalLevel
+                    })
+                });
+
+                // Esperar brevemente para que Apps Script escriba en la hoja y volver a leer
+                await new Promise(resolve => setTimeout(resolve, 700));
+                await fetchGlobalRanking();
+            } catch (error) {
+                console.warn("Error al enviar puntaje a Google Sheets:", error);
             }
         }
 
@@ -1308,44 +1247,73 @@
 
             containers.forEach((container) => {
                 if (!container) return;
-                container.innerHTML = "";
+                container.textContent = "";
 
-                leaderboardData.slice(0, 10).forEach((entry, index) => {
+                const topList = leaderboardData.slice(0, 10);
+                if (topList.length === 0) {
+                    const emptyMsg = document.createElement("div");
+                    emptyMsg.className = "text-gray-400 py-4 text-xs font-arcade";
+                    emptyMsg.textContent = "AÚN NO HAY PUNTAJES REGISTRADOS";
+                    container.appendChild(emptyMsg);
+                    return;
+                }
+
+                topList.forEach((entry, index) => {
                     const rank = index + 1;
-                    let rankBadge = `<span class="text-cyan-400 font-arcade text-[10px] w-7 inline-block">#${rank}</span>`;
+                    let rankText = `#${rank}`;
+                    let rankColor = "text-cyan-400";
                     let rowStyle = "bg-[#0d0d24] border-cyan-500/20 text-gray-200";
 
                     if (rank === 1) {
-                        rankBadge = `<span class="text-yellow-300 font-arcade text-xs w-7 inline-block">🥇</span>`;
+                        rankText = "🥇";
+                        rankColor = "text-yellow-300";
                         rowStyle = "bg-yellow-950/40 border-yellow-400/60 text-yellow-200 font-bold";
                     } else if (rank === 2) {
-                        rankBadge = `<span class="text-gray-200 font-arcade text-xs w-7 inline-block">🥈</span>`;
+                        rankText = "🥈";
+                        rankColor = "text-gray-200";
                         rowStyle = "bg-slate-800/40 border-slate-400/40 text-gray-100";
                     } else if (rank === 3) {
-                        rankBadge = `<span class="text-amber-500 font-arcade text-xs w-7 inline-block">🥉</span>`;
+                        rankText = "🥉";
+                        rankColor = "text-amber-500";
                         rowStyle = "bg-amber-950/30 border-amber-500/40 text-amber-200";
                     }
 
                     const row = document.createElement("div");
                     row.className = `flex items-center justify-between px-3 py-2 rounded-lg border ${rowStyle}`;
-                    row.innerHTML = `
-                        <div class="flex items-center gap-2 sm:gap-3">
-                            ${rankBadge}
-                            <span class="font-arcade text-xs sm:text-sm tracking-widest text-pink-400">${entry.initials}</span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/50 text-cyan-300 border border-cyan-500/30">NV.${entry.level || 1}</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <span class="text-[10px] text-gray-400 hidden sm:inline">${entry.date || ''}</span>
-                            <span class="font-arcade text-xs sm:text-sm text-green-400">${String(entry.score).padStart(6, '0')}</span>
-                        </div>
-                    `;
+
+                    const leftGroup = document.createElement("div");
+                    leftGroup.className = "flex items-center gap-2 sm:gap-3";
+
+                    const rankSpan = document.createElement("span");
+                    rankSpan.className = `font-arcade text-xs w-7 inline-block ${rankColor}`;
+                    rankSpan.textContent = rankText;
+
+                    const nameSpan = document.createElement("span");
+                    nameSpan.className = "font-arcade text-xs sm:text-sm tracking-widest text-pink-400";
+                    nameSpan.textContent = entry.initials;
+
+                    const lvlSpan = document.createElement("span");
+                    lvlSpan.className = "text-[10px] px-1.5 py-0.5 rounded bg-black/50 text-cyan-300 border border-cyan-500/30";
+                    lvlSpan.textContent = `NV.${entry.level || 1}`;
+
+                    leftGroup.append(rankSpan, nameSpan, lvlSpan);
+
+                    const rightGroup = document.createElement("div");
+                    rightGroup.className = "flex items-center gap-3";
+
+                    const scoreSpan = document.createElement("span");
+                    scoreSpan.className = "font-arcade text-xs sm:text-sm text-green-400";
+                    scoreSpan.textContent = String(entry.score).padStart(6, "0");
+
+                    rightGroup.appendChild(scoreSpan);
+                    row.append(leftGroup, rightGroup);
                     container.appendChild(row);
                 });
             });
         }
 
         // =========================================================================
-        // 4. MOTOR VISUAL CANVAS (NAVE NEURONAL, RAYOS SINÁPTICOS Y ENEMIGOS)
+        // 4. MOTOR VISUAL CANVAS
         // =========================================================================
         const menuCanvas = document.getElementById("menu-canvas");
         const gameCanvas = document.getElementById("game-canvas");
@@ -1358,11 +1326,9 @@
         }));
 
         let animState = {
-            shipY: 0.5,
             enemyX: 0.82,
-            enemyY: 0.5,
+            enemyY: 0.55,
             enemyAlive: true,
-            enemyHitTimer: 0,
             laserActive: false,
             laserProgress: 0,
             particles: [],
@@ -1374,8 +1340,6 @@
             animState.laserProgress = 0;
             setTimeout(() => {
                 animState.enemyAlive = false;
-                animState.enemyHitTimer = 30;
-                // Generar partículas de explosión
                 for (let i = 0; i < 24; i++) {
                     const angle = (Math.PI * 2 * i) / 24;
                     const speed = Math.random() * 4 + 1.5;
@@ -1385,7 +1349,7 @@
                         vx: Math.cos(angle) * speed * 0.004,
                         vy: Math.sin(angle) * speed * 0.012,
                         life: 1.0,
-                        color: i % 2 === 0 ? '#00f3ff' : '#ffe600'
+                        color: i % 2 === 0 ? "#00f3ff" : "#ffe600"
                     });
                 }
             }, 180);
@@ -1402,25 +1366,21 @@
             ctx.translate(x, y);
             ctx.scale(scale, scale);
 
-            // Propulsor animado
             const flame = Math.sin(animState.time * 0.4) * 4;
             ctx.fillStyle = "#ff007f";
             ctx.fillRect(-26 - flame, -5, 10 + flame, 10);
             ctx.fillStyle = "#ffe600";
             ctx.fillRect(-22 - flame * 0.5, -3, 7, 6);
 
-            // Cuerpo principal nave neuronal (Cian neón)
             ctx.fillStyle = "#00f3ff";
             ctx.fillRect(-16, -12, 22, 24);
             ctx.fillRect(6, -7, 12, 14);
             ctx.fillRect(18, -3, 8, 6);
 
-            // Alas
             ctx.fillStyle = "#b829ea";
             ctx.fillRect(-14, -20, 14, 8);
             ctx.fillRect(-14, 12, 14, 8);
 
-            // Cabina
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(-4, -5, 10, 10);
             ctx.restore();
@@ -1436,15 +1396,12 @@
             const pulse = Math.sin(animState.time * 0.12) * 2;
 
             ctx.fillStyle = mainColor;
-            // Núcleo estilo Space Invader neuronal
             ctx.fillRect(-16 - pulse, -14, 32 + pulse * 2, 28);
             ctx.fillRect(-22, -8, 44, 16);
-            // Tentáculos / dendritas
             ctx.fillRect(-20, 14, 6, 8);
             ctx.fillRect(-6, 14, 6, 8);
             ctx.fillRect(8, 14, 6, 8);
 
-            // Ojos pixel
             ctx.fillStyle = "#050510";
             ctx.fillRect(-10, -6, 6, 6);
             ctx.fillRect(4, -6, 6, 6);
@@ -1465,7 +1422,6 @@
         function renderCanvases() {
             animState.time++;
 
-            // 1. Renderizar Canvas del Menú si está visible
             if (!document.getElementById("screen-menu").classList.contains("hidden")) {
                 resizeCanvasToDisplaySize(menuCanvas);
                 const ctx = menuCanvas.getContext("2d");
@@ -1473,7 +1429,6 @@
                 const h = menuCanvas.height;
                 ctx.clearRect(0, 0, w, h);
 
-                // Estrellas
                 ctx.fillStyle = "#00f3ff";
                 stars.forEach(s => {
                     s.x -= s.speed;
@@ -1486,7 +1441,6 @@
                 drawPixelEnemy(ctx, w * 0.75, h * 0.5 - Math.sin(animState.time * 0.06) * 10, 1);
             }
 
-            // 2. Renderizar Canvas de Batalla si está visible
             if (!document.getElementById("screen-game").classList.contains("hidden")) {
                 resizeCanvasToDisplaySize(gameCanvas);
                 const ctx = gameCanvas.getContext("2d");
@@ -1494,14 +1448,12 @@
                 const h = gameCanvas.height;
                 ctx.clearRect(0, 0, w, h);
 
-                // Cuadrícula retro sutil en el fondo
                 ctx.strokeStyle = "rgba(0, 243, 255, 0.08)";
                 ctx.lineWidth = 1;
                 for (let gx = 0; gx < w; gx += 32) {
                     ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
                 }
 
-                // Estrellas en movimiento
                 stars.forEach(s => {
                     s.x -= s.speed * 2;
                     if (s.x < 0) s.x = 1;
@@ -1513,10 +1465,7 @@
                 const shipY = h * 0.55 + Math.sin(animState.time * 0.08) * 10;
                 const enemyX = w * 0.82;
                 const enemyY = h * 0.55 + Math.cos(animState.time * 0.07) * 12;
-                animState.enemyX = 0.82;
-                animState.enemyY = 0.55;
 
-                // Dibujar Rayo Sináptico si está disparando
                 if (animState.laserActive) {
                     animState.laserProgress = Math.min(1, animState.laserProgress + 0.14);
                     const targetX = shipX + (enemyX - shipX) * animState.laserProgress;
@@ -1538,8 +1487,7 @@
                 drawPixelShip(ctx, shipX, shipY, 1.15);
                 drawPixelEnemy(ctx, enemyX, enemyY, gameState.currentLevel);
 
-                // Partículas de explosión
-                animState.particles.forEach((p, idx) => {
+                animState.particles.forEach((p) => {
                     p.x += p.vx;
                     p.y += p.vy;
                     p.life -= 0.035;
@@ -1566,8 +1514,8 @@
             4: "NIVEL 4: OLVIDO Y NEUROBIOLOGÍA"
         };
 
-        const QUESTIONS_PER_LEVEL = 4; // 4 niveles x 4 preguntas = 16 oleadas por partida
-        const TIME_PER_QUESTION = 25;  // 25 segundos por pregunta
+        const QUESTIONS_PER_LEVEL = 4;
+        const TIME_PER_QUESTION = 25;
 
         let gameState = {
             score: 0,
@@ -1645,22 +1593,19 @@
         }
 
         function updateHUD() {
-            // Vidas
             const livesEl = document.getElementById("hud-lives");
-            livesEl.innerHTML = "";
+            livesEl.textContent = "";
             for (let i = 0; i < 3; i++) {
                 const span = document.createElement("span");
                 span.textContent = i < gameState.lives ? "❤️" : "🖤";
                 livesEl.appendChild(span);
             }
 
-            // Nivel y Oleada
             const q = gameState.sessionQuestions[gameState.currentWaveIndex];
             gameState.currentLevel = q ? q.level : 4;
             document.getElementById("hud-level").textContent = LEVEL_NAMES[gameState.currentLevel] || "NIVEL FINAL";
             document.getElementById("hud-wave").textContent = `OLEADA ${gameState.currentWaveIndex + 1} / ${gameState.sessionQuestions.length}`;
 
-            // Combo y Score
             const comboBadge = document.getElementById("hud-combo-badge");
             comboBadge.textContent = `COMBO x${gameState.combo}`;
             if (gameState.combo >= 3) {
@@ -1669,7 +1614,7 @@
                 comboBadge.className = "px-2 py-1 rounded bg-yellow-950 border border-yellow-400 font-arcade text-[9px] sm:text-[10px] text-yellow-300";
             }
 
-            document.getElementById("hud-score").textContent = String(gameState.score).padStart(6, '0');
+            document.getElementById("hud-score").textContent = String(gameState.score).padStart(6, "0");
         }
 
         function loadCurrentQuestion() {
@@ -1686,7 +1631,6 @@
             document.getElementById("question-text").textContent = q.question;
             document.getElementById("feedback-box").classList.add("hidden");
 
-            // Mezclar opciones conservando cuál es la correcta
             const indexedOptions = q.options.map((text, idx) => ({
                 text,
                 isCorrect: idx === q.correct
@@ -1694,7 +1638,7 @@
             const shuffledOptions = shuffleArray(indexedOptions);
 
             const grid = document.getElementById("options-grid");
-            grid.innerHTML = "";
+            grid.textContent = "";
             const letters = ["A", "B", "C", "D"];
 
             shuffledOptions.forEach((opt, i) => {
@@ -1703,10 +1647,16 @@
                 btn.dataset.index = i;
                 btn.dataset.correct = opt.isCorrect ? "1" : "0";
                 btn.className = "option-btn btn-arcade text-left p-3 sm:p-4 rounded-xl bg-[#131336] hover:bg-[#1c1c4d] border-2 border-cyan-500/50 hover:border-cyan-300 text-gray-100 text-xs sm:text-sm flex items-start gap-2.5 cursor-pointer";
-                btn.innerHTML = `
-                    <span class="font-arcade text-[10px] sm:text-xs px-2 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-400/50 shrink-0 mt-0.5">${letters[i]}</span>
-                    <span class="leading-snug">${opt.text}</span>
-                `;
+
+                const badge = document.createElement("span");
+                badge.className = "font-arcade text-[10px] sm:text-xs px-2 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-400/50 shrink-0 mt-0.5";
+                badge.textContent = letters[i];
+
+                const textSpan = document.createElement("span");
+                textSpan.className = "leading-snug";
+                textSpan.textContent = opt.text;
+
+                btn.append(badge, textSpan);
                 btn.addEventListener("click", () => handleAnswer(btn, opt.isCorrect, q.explanation));
                 grid.appendChild(btn);
             });
@@ -1765,7 +1715,6 @@
                 audio.sfxLaserHit();
                 triggerLaserAttack();
 
-                // Cálculo de puntuación arcade: base + bonus velocidad * combo
                 const basePts = 100;
                 const speedBonus = Math.round(gameState.timeLeft * 4);
                 const earned = (basePts + speedBonus) * gameState.combo;
@@ -1852,9 +1801,7 @@
             clearInterval(gameState.timerInterval);
             switchScreen("screen-gameover");
 
-            const totalPlayed = Math.max(1, gameState.currentWaveIndex + (gameState.lives <= 0 ? 1 : 0));
             const accuracy = Math.round((gameState.correctCount / gameState.sessionQuestions.length) * 100);
-
             const titleEl = document.getElementById("gameover-title");
             const subEl = document.getElementById("gameover-subtitle");
 
@@ -1868,11 +1815,10 @@
                 subEl.textContent = "ENERGÍA NEURONAL AGOTADA";
             }
 
-            document.getElementById("final-score").textContent = String(gameState.score).padStart(6, '0');
+            document.getElementById("final-score").textContent = String(gameState.score).padStart(6, "0");
             document.getElementById("final-correct").textContent = `${gameState.correctCount}/${gameState.sessionQuestions.length}`;
             document.getElementById("final-accuracy").textContent = `${accuracy}%`;
 
-            // Verificar si entra al TOP 10
             const recordBox = document.getElementById("new-record-box");
             const noRecordBox = document.getElementById("no-record-box");
             const saveBtn = document.getElementById("btn-save-score");
@@ -1918,7 +1864,7 @@
 
         document.querySelectorAll(".initial-input").forEach((input, idx) => {
             input.addEventListener("input", (e) => {
-                const val = e.target.value.replace(/[^a-zA-ZñÑ]/g, '').toUpperCase();
+                const val = e.target.value.replace(/[^a-zA-ZñÑ]/g, "").toUpperCase();
                 e.target.value = val ? val.slice(-1) : "A";
                 if (val && idx < 2) {
                     document.getElementById(`initial-${idx + 1}`).focus();
@@ -1951,7 +1897,6 @@
             }, 900);
         });
 
-        // Botones de navegación
         document.getElementById("btn-start-game").addEventListener("click", startNewGame);
         document.getElementById("btn-start-from-rules").addEventListener("click", startNewGame);
         document.getElementById("btn-play-again").addEventListener("click", startNewGame);
@@ -1966,14 +1911,16 @@
             switchScreen("screen-menu");
         });
 
-        document.getElementById("btn-top10-nav").addEventListener("click", () => {
+        document.getElementById("btn-top10-nav").addEventListener("click", async () => {
             audio.sfxSelect();
             clearInterval(gameState.timerInterval);
             switchScreen("screen-leaderboard");
+            await fetchGlobalRanking();
         });
-        document.getElementById("btn-view-top10-end").addEventListener("click", () => {
+        document.getElementById("btn-view-top10-end").addEventListener("click", async () => {
             audio.sfxSelect();
             switchScreen("screen-leaderboard");
+            await fetchGlobalRanking();
         });
         document.getElementById("btn-close-leaderboard").addEventListener("click", () => {
             audio.sfxSelect();
@@ -1985,14 +1932,12 @@
             switchScreen("screen-menu");
         });
 
-        // Control de Sonido
         document.getElementById("btn-sound").addEventListener("click", () => {
             const isMuted = audio.toggleMute();
             document.getElementById("sound-icon").textContent = isMuted ? "🔇" : "🔊";
             showToast(isMuted ? "Sonido silenciado" : "Sonido Arcade activado", isMuted ? "🔇" : "🔊");
         });
 
-        // Detectar si estamos en un enlace temporal de vista previa (que da error 404 fuera de tu sesión)
         function isTemporaryPreviewUrl() {
             const href = window.location.href || "";
             const host = window.location.hostname || "";
@@ -2022,13 +1967,12 @@
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(tempUrl);
-                showToast("Archivo .HTML descargado listo para subir o compartir", "⬇");
+                showToast("Archivo .HTML descargado", "⬇");
             } catch (e) {
-                showToast("Usa la opción Compartir/Publicar de tu plataforma", "⚠️");
+                showToast("No fue posible descargar el archivo", "⚠️");
             }
         }
 
-        // Compartir enlace de forma segura evitando copiar URLs privadas temporales
         function copyGameLink() {
             audio.sfxSelect();
             const modal = document.getElementById("share-modal");
@@ -2040,45 +1984,27 @@
                 modalTitle.textContent = "⚠️ ENLACE DE VISTA PREVIA PRIVADO";
                 modalTitle.className = "font-arcade text-xs sm:text-sm text-yellow-300 text-glow-yellow";
                 downloadBtn.classList.remove("hidden");
-                modalBody.innerHTML = `
-                    <p class="text-yellow-200 font-bold">
-                        Actualmente estás viendo el juego en una ventana de vista previa temporal (<code class="text-pink-400">googleusercontent / blob / local</code>).
-                    </p>
-                    <p>
-                        Si copias la URL interna de este recuadro, tus alumnos verán un <strong class="text-pink-400">Error 404 (Not Found)</strong> porque ese enlace solo existe dentro de tu sesión privada.
-                    </p>
-                    <div class="p-3 rounded-xl bg-[#070716] border border-cyan-500/40 space-y-2 text-xs">
-                        <p class="text-cyan-300 font-bold">¿Cómo compartirlo correctamente con tu grupo?</p>
-                        <ol class="list-decimal list-inside space-y-1 text-gray-300">
-                            <li>Usa el botón <strong class="text-white">Compartir / Publicar</strong> en la esquina superior de esta plataforma para generar el enlace público oficial, o</li>
-                            <li>Descarga el archivo <strong class="text-green-400">.HTML</strong> con el botón de abajo y súbelo a Google Sites, GitHub Pages, Netlify o envíalo directo por Classroom/WhatsApp.</li>
-                        </ol>
-                    </div>
-                `;
+                modalBody.textContent = "";
+
+                const p1 = document.createElement("p");
+                p1.className = "text-yellow-200 font-bold";
+                p1.textContent = "Estás viendo una vista previa temporal; copia el enlace público de GitHub Pages para tus alumnos.";
+
+                const p2 = document.createElement("p");
+                p2.textContent = "Enlace público: https://tonosan.github.io/neuro-arcade-cch/";
+
+                modalBody.append(p1, p2);
                 modal.classList.remove("hidden");
                 return;
             }
 
-            // Si ya está alojado en un dominio público real, copiar la URL directamente
             downloadBtn.classList.add("hidden");
             const publicUrl = window.location.href;
-            const tempInput = document.createElement("input");
-            tempInput.value = publicUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            tempInput.setSelectionRange(0, 99999);
-            try {
-                document.execCommand("copy");
-                showToast("¡Enlace público copiado al portapapeles!", "📋");
-            } catch (err) {
-                modalTitle.textContent = "🔗 ENLACE DEL JUEGO";
-                modalBody.innerHTML = `
-                    <p>Copia este enlace público y compártelo con tus alumnos del CCH:</p>
-                    <input type="text" readonly value="${publicUrl}" class="w-full p-2.5 rounded-lg bg-black border border-cyan-400 text-cyan-300 text-xs select-all" />
-                `;
-                modal.classList.remove("hidden");
-            }
-            document.body.removeChild(tempInput);
+            navigator.clipboard?.writeText(publicUrl).then(() => {
+                showToast("¡Enlace del juego copiado!", "📋");
+            }).catch(() => {
+                showToast("Enlace listo para compartir", "📋");
+            });
         }
 
         document.getElementById("btn-share").addEventListener("click", copyGameLink);
@@ -2093,13 +2019,12 @@
             document.getElementById("share-modal").classList.add("hidden");
         });
 
-        // Atajos de teclado (1-4, A-D y Enter para avanzar)
         window.addEventListener("keydown", (e) => {
             const gameScreenVisible = !document.getElementById("screen-game").classList.contains("hidden");
             if (!gameScreenVisible) return;
 
             if (!gameState.answered) {
-                const keyMap = { '1': 0, 'a': 0, 'A': 0, '2': 1, 'b': 1, 'B': 1, '3': 2, 'c': 2, 'C': 2, '4': 3, 'd': 3, 'D': 3 };
+                const keyMap = { "1": 0, "a": 0, "A": 0, "2": 1, "b": 1, "B": 1, "3": 2, "c": 2, "C": 2, "4": 3, "d": 3, "D": 3 };
                 if (e.key in keyMap) {
                     const idx = keyMap[e.key];
                     const btns = document.querySelectorAll(".option-btn");
@@ -2111,10 +2036,9 @@
             }
         });
 
-        // Inicialización al cargar la página
-        window.onload = () => {
-            initFirebaseRanking();
+        window.onload = async () => {
             renderCanvases();
+            await fetchGlobalRanking();
         };
     </script>
 </body>
