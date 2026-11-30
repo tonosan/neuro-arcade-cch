@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURO-ARCADE: Aprendizaje y Memoria | CCH UNAM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Press Start 2P para estética Arcade y Space Mono para lectura clara -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff007f;
+            --neon-green: #39ff14;
+            --neon-yellow: #ffe600;
+            --neon-purple: #b829ea;
+            --bg-dark: #070712;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Space Mono', monospace;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-arcade {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        /* Efecto CRT Scanlines sutil */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.25) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Brillos Neón */
+        .text-glow-cyan {
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.8), 0 0 18px rgba(0, 243, 255, 0.5);
+        }
+        .text-glow-pink {
+            text-shadow: 0 0 8px rgba(255, 0, 127, 0.8), 0 0 18px rgba(255, 0, 127, 0.5);
+        }
+        .text-glow-yellow {
+            text-shadow: 0 0 8px rgba(255, 230, 0, 0.8), 0 0 16px rgba(255, 230, 0, 0.4);
+        }
+        .text-glow-green {
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.8), 0 0 16px rgba(57, 255, 20, 0.4);
+        }
+
+        .box-glow-cyan {
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.35), inset 0 0 12px rgba(0, 243, 255, 0.15);
+            border: 2px solid var(--neon-cyan);
+        }
+        .box-glow-pink {
+            box-shadow: 0 0 12px rgba(255, 0, 127, 0.35), inset 0 0 12px rgba(255, 0, 127, 0.15);
+            border: 2px solid var(--neon-pink);
+        }
+        .box-glow-yellow {
+            box-shadow: 0 0 15px rgba(255, 230, 0, 0.45), inset 0 0 10px rgba(255, 230, 0, 0.2);
+            border: 2px solid var(--neon-yellow);
+        }
+
+        /* Botones estilo Arcade 3D */
+        .btn-arcade {
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+            position: relative;
+        }
+        .btn-arcade:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* Animación de parpadeo INSERT COIN */
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.2; }
+        }
+        .animate-blink {
+            animation: blink 1.2s infinite;
+        }
+
+        /* Animación de sacudida al recibir daño */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Scrollbar retro */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00f3ff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+    <!-- Capa visual CRT -->
+    <div class="crt-overlay"></div>
+
+    <!-- Barra Superior / Header -->
+    <header class="w-full border-b-2 border-cyan-500/40 bg-[#0b0b1e]/90 backdrop-blur-sm z-20 px-3 py-2.5 sm:px-6">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 cursor-pointer" id="btn-home-logo">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center shadow-[0_0_10px_rgba(0,243,255,0.5)]">
+                    <span class="text-lg sm:text-xl">🧠</span>
+                </div>
+                <div>
+                    <h1 class="font-arcade text-xs sm:text-sm md:text-base text-cyan-300 text-glow-cyan tracking-wider">NEURO-ARCADE</h1>
+                    <p class="text-[10px] sm:text-xs text-pink-400 font-bold tracking-widest">CCH UNAM • PSICOLOGÍA II</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón Compartir Enlace -->
+                <button id="btn-share" class="btn-arcade px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-purple-950/80 border border-purple-400 text-purple-200 hover:bg-purple-800/80 text-xs font-bold flex items-center gap-1.5 shadow-[0_0_8px_rgba(184,41,234,0.4)]" title="Copiar enlace para alumnos">
+                    <span>🔗</span>
+                    <span class="hidden sm:inline">COMPARTIR</span>
+                </button>
+
+                <!-- Botón High Scores -->
+                <button id="btn-top10-nav" class="btn-arcade px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-yellow-950/80 border border-yellow-400 text-yellow-300 hover:bg-yellow-800/80 text-xs font-bold flex items-center gap-1.5 shadow-[0_0_8px_rgba(255,230,0,0.3)]">
+                    <span>🏆</span>
+                    <span class="font-arcade text-[9px] sm:text-[10px]">TOP 10</span>
+                </button>
+
+                <!-- Botón Sonido -->
+                <button id="btn-sound" class="btn-arcade px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg bg-cyan-950/80 border border-cyan-400 text-cyan-300 hover:bg-cyan-800/80 text-xs font-bold flex items-center gap-1" title="Activar/Silenciar sonido">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificación Toast / Mensaje Flotante (Reemplaza alert) -->
+    <div id="toast-box" class="fixed top-16 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300">
+        <div id="toast-content" class="px-4 py-2.5 rounded-lg bg-[#12122b] border-2 border-cyan-400 text-cyan-200 font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(0,243,255,0.6)] flex items-center gap-2">
+            <span id="toast-icon">⚡</span>
+            <span id="toast-text">Mensaje</span>
+        </div>
+    </div>
+
+    <!-- Modal Informativo para Compartir Enlace (Evita error 404 de URLs temporales de vista previa) -->
+    <div id="share-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-[#0c0c24] p-5 sm:p-6 box-glow-cyan space-y-4 text-left">
+            <div class="flex items-center justify-between border-b border-cyan-500/40 pb-3">
+                <h3 id="share-modal-title" class="font-arcade text-xs sm:text-sm text-cyan-300 text-glow-cyan">
+                    🔗 COMPARTIR CON ALUMNOS
+                </h3>
+                <button id="btn-close-share-modal" class="btn-arcade px-2.5 py-1 rounded-lg bg-pink-950 border border-pink-500 text-pink-300 font-arcade text-[10px] cursor-pointer">
+                    ✖
+                </button>
+            </div>
+
+            <div id="share-modal-body" class="space-y-3 text-xs sm:text-sm text-gray-200 leading-relaxed">
+                <!-- Contenido dinámico según entorno público o vista previa -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-cyan-500/30">
+                <button id="btn-download-html" class="hidden btn-arcade px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-black font-arcade text-[10px] border border-green-200 cursor-pointer">
+                    ⬇ DESCARGAR .HTML
+                </button>
+                <button id="btn-ok-share-modal" class="btn-arcade px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-arcade text-[10px] border border-white cursor-pointer">
+                    ENTENDIDO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-grow flex flex-col items-center justify-center w-full max-w-5xl mx-auto px-3 py-4 sm:px-6 z-10">
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 1: MENÚ PRINCIPAL (ATTRACT MODE)  -->
+        <!-- ========================================== -->
+        <section id="screen-menu" class="w-full flex flex-col items-center text-center space-y-5 sm:space-y-6">
+            <div class="w-full max-w-3xl rounded-2xl bg-[#0c0c22]/90 p-5 sm:p-8 box-glow-cyan relative overflow-hidden">
+                <div class="inline-block px-3 py-1 rounded-full bg-pink-950/90 border border-pink-500 text-pink-300 text-[10px] sm:text-xs font-bold mb-3 tracking-widest">
+                    6° SEMESTRE • UNIDAD: APRENDIZAJE Y MEMORIA
+                </div>
+                
+                <h2 class="font-arcade text-xl sm:text-3xl md:text-4xl text-yellow-300 text-glow-yellow leading-snug mb-2">
+                    SYNAPSE BLASTER
+                </h2>
+                <p class="font-arcade text-[10px] sm:text-xs text-cyan-300 tracking-widest mb-5">
+                    EDICIÓN ESPECIAL CCH UNAM
+                </p>
+
+                <!-- Mini Canvas Decorativo / Vista previa de nave -->
+                <div class="w-full max-w-md mx-auto h-28 sm:h-32 rounded-xl bg-[#050510] border border-cyan-500/40 mb-5 relative overflow-hidden flex items-center justify-center">
+                    <canvas id="menu-canvas" class="w-full h-full block"></canvas>
+                    <div class="absolute bottom-2 right-3 text-[10px] text-cyan-400/80 font-arcade animate-blink">
+                        INSERT COIN • 1 PLAYER
+                    </div>
+                </div>
+
+                <!-- Botones Principales -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6">
+                    <button id="btn-start-game" class="btn-arcade w-full sm:w-auto px-6 py-4 rounded-xl bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-500 hover:to-emerald-400 text-black font-arcade text-xs sm:text-sm border-2 border-green-200 shadow-[0_0_20px_rgba(57,255,20,0.6)] cursor-pointer">
+                        ▶ INICIAR PARTIDA
+                    </button>
+                    <button id="btn-how-to-play" class="btn-arcade w-full sm:w-auto px-5 py-4 rounded-xl bg-cyan-950 hover:bg-cyan-900 text-cyan-200 font-arcade text-[10px] sm:text-xs border-2 border-cyan-400 shadow-[0_0_12px_rgba(0,243,255,0.3)] cursor-pointer">
+                        📘 REGLAS Y TEMARIO
+                    </button>
+                </div>
+
+                <!-- Vista Rápida del Top 10 en el Menú -->
+                <div class="w-full max-w-xl mx-auto rounded-xl bg-[#070716] border border-yellow-500/50 p-3 sm:p-4">
+                    <div class="flex items-center justify-between mb-3 border-b border-yellow-500/30 pb-2">
+                        <span class="font-arcade text-[10px] sm:text-xs text-yellow-300 text-glow-yellow">🏆 HALL OF FAME - TOP 10</span>
+                        <span id="db-status-badge" class="text-[10px] px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/40">
+                            ● RANKING GLOBAL
+                        </span>
+                    </div>
+                    <div id="menu-leaderboard-list" class="space-y-1.5 text-xs sm:text-sm max-h-56 overflow-y-auto pr-1">
+                        <!-- Llenado dinámicamente -->
+                        <div class="text-cyan-400 animate-pulse py-4 font-arcade text-[10px]">CARGANDO PUNTAJES...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 1B: MODAL REGLAS Y TEMARIO        -->
+        <!-- ========================================== -->
+        <section id="screen-rules" class="hidden w-full max-w-3xl rounded-2xl bg-[#0c0c22]/95 p-5 sm:p-7 box-glow-cyan space-y-5">
+            <div class="flex items-center justify-between border-b border-cyan-500/40 pb-3">
+                <h2 class="font-arcade text-sm sm:text-base text-cyan-300 text-glow-cyan">GUÍA DE MISIÓN • CCH UNAM</h2>
+                <button id="btn-close-rules" class="btn-arcade px-3 py-1.5 rounded-lg bg-pink-950 border border-pink-500 text-pink-300 font-arcade text-[10px]">
+                    ✖ VOLVER
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-gray-200">
+                <div class="p-3.5 rounded-xl bg-[#070716] border border-cyan-500/30 space-y-2">
+                    <h3 class="font-arcade text-[11px] text-yellow-300">🎮 MECÁNICA ARCADE</h3>
+                    <ul class="space-y-1.5 list-disc list-inside text-gray-300">
+                        <li>Supera <strong class="text-cyan-300">4 Niveles (16 oleadas)</strong> sobre Psicología II.</li>
+                        <li>Tienes <strong class="text-pink-400">3 vidas neuronales</strong> (❤️). Cada error resta una vida y reinicia tu multiplicador.</li>
+                        <li>Responde rápido antes de que se agote la barra de energía para ganar <strong class="text-green-400">Bonus de Velocidad</strong>.</li>
+                        <li>Encadena aciertos para subir tu combo (<strong class="text-yellow-300">x2, x3, x4</strong>).</li>
+                        <li>Controles: Clic/Toque o teclas <strong class="text-cyan-300">1-4 / A-D</strong>.</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-[#070716] border border-pink-500/30 space-y-2">
+                    <h3 class="font-arcade text-[11px] text-pink-400">🧠 TEMARIO EVALUADO</h3>
+                    <ul class="space-y-1.5 text-gray-300">
+                        <li><span class="text-cyan-300 font-bold">Nivel 1:</span> Condicionamiento Clásico (Pavlov) y Operante (Thorndike, Skinner, reforzamiento, castigo y programas).</li>
+                        <li><span class="text-cyan-300 font-bold">Nivel 2:</span> Aprendizaje Social/Vicario (Bandura) y Cognitivo (Insight de Köhler, mapas cognitivos de Tolman).</li>
+                        <li><span class="text-cyan-300 font-bold">Nivel 3:</span> Sistemas de Memoria (Atkinson y Shiffrin, Baddeley, MLP episódica, semántica y procedimental).</li>
+                        <li><span class="text-cyan-300 font-bold">Nivel 4:</span> Procesos de Olvido (Ebbinghaus, interferencia, amnesias) y Neurobiología (hipocampo, amígdala, PLP).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <button id="btn-start-from-rules" class="btn-arcade px-6 py-3.5 rounded-xl bg-green-500 hover:bg-green-400 text-black font-arcade text-xs border-2 border-green-200 shadow-[0_0_15px_rgba(57,255,20,0.5)]">
+                    ▶ ¡ENTENDIDO, A JUGAR!
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 2: ÁREA DE JUEGO ACTIVO           -->
+        <!-- ========================================== -->
+        <section id="screen-game" class="hidden w-full max-w-4xl flex flex-col space-y-3">
+            <!-- HUD Superior del Juego -->
+            <div class="w-full rounded-xl bg-[#0b0b20] border-2 border-cyan-500/60 p-2.5 sm:p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-[0_0_15px_rgba(0,243,255,0.2)]">
+                <!-- Vidas -->
+                <div class="flex items-center gap-2">
+                    <span class="font-arcade text-[9px] sm:text-[10px] text-gray-400">VIDAS:</span>
+                    <div id="hud-lives" class="flex items-center gap-1 text-base sm:text-lg">
+                        <span>❤️</span><span>❤️</span><span>❤️</span>
+                    </div>
+                </div>
+
+                <!-- Nivel y Progreso -->
+                <div class="text-center">
+                    <div id="hud-level" class="font-arcade text-[9px] sm:text-[11px] text-pink-400 text-glow-pink">
+                        NIVEL 1: CONDICIONAMIENTO
+                    </div>
+                    <div id="hud-wave" class="text-[11px] sm:text-xs text-cyan-200 font-bold">
+                        OLEADA 1 / 16
+                    </div>
+                </div>
+
+                <!-- Puntaje y Combo -->
+                <div class="flex items-center gap-3">
+                    <div id="hud-combo-badge" class="px-2 py-1 rounded bg-yellow-950 border border-yellow-400 font-arcade text-[9px] sm:text-[10px] text-yellow-300">
+                        COMBO x1
+                    </div>
+                    <div class="text-right">
+                        <span class="font-arcade text-[8px] sm:text-[9px] text-gray-400 block">SCORE</span>
+                        <span id="hud-score" class="font-arcade text-xs sm:text-base text-green-400 text-glow-green">000000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visor Canvas de Acción Espacial / Sináptica -->
+            <div id="canvas-wrapper" class="w-full h-36 sm:h-44 rounded-xl bg-[#04040e] border-2 border-purple-500/60 relative overflow-hidden shadow-[inset_0_0_25px_rgba(184,41,234,0.3)]">
+                <canvas id="game-canvas" class="w-full h-full block"></canvas>
+                
+                <!-- Etiqueta de Enemigo / Concepto en pantalla -->
+                <div class="absolute top-2 left-3 px-2 py-0.5 rounded bg-black/70 border border-pink-500/50 text-[10px] sm:text-xs text-pink-300 font-bold">
+                    👾 AMENAZA: <span id="enemy-name-tag">BLOQUEO SINÁPTICO</span>
+                </div>
+
+                <!-- Barra de Tiempo Arcade -->
+                <div class="absolute bottom-0 left-0 w-full h-2.5 bg-gray-900 border-t border-cyan-500/40">
+                    <div id="timer-bar" class="h-full bg-gradient-to-r from-green-400 via-yellow-400 to-pink-500 transition-all duration-100" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Pregunta y Opciones -->
+            <div id="question-card" class="w-full rounded-2xl bg-[#0d0d26]/95 p-4 sm:p-6 box-glow-cyan space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                    <span id="question-category" class="px-2.5 py-1 rounded bg-cyan-950 border border-cyan-400/60 text-cyan-300 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
+                        TEMA
+                    </span>
+                    <span id="timer-text" class="font-arcade text-xs text-yellow-300">25s</span>
+                </div>
+
+                <h3 id="question-text" class="text-sm sm:text-base md:text-lg font-bold text-white leading-relaxed">
+                    Cargando pregunta...
+                </h3>
+
+                <!-- Grid de 4 Opciones -->
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
+                    <!-- Botones generados dinámicamente -->
+                </div>
+
+                <!-- Caja de Retroalimentación Inmediata -->
+                <div id="feedback-box" class="hidden rounded-xl p-3.5 sm:p-4 border-2 space-y-2.5 transition-all">
+                    <div class="flex items-center justify-between">
+                        <span id="feedback-title" class="font-arcade text-xs sm:text-sm">¡IMPULSO SINÁPTICO EXITOSO!</span>
+                        <span id="feedback-points" class="font-arcade text-xs text-yellow-300">+150 PTS</span>
+                    </div>
+                    <p id="feedback-explanation" class="text-xs sm:text-sm text-gray-100 leading-relaxed">
+                        Explicación académica aquí.
+                    </p>
+                    <div class="flex justify-end pt-1">
+                        <button id="btn-next-question" class="btn-arcade px-5 py-2.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-black font-arcade text-[10px] sm:text-xs border-2 border-white shadow-[0_0_12px_rgba(0,243,255,0.6)] cursor-pointer">
+                            SIGUIENTE OLEADA ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 3: GAME OVER / VICTORIA Y RÉCORD  -->
+        <!-- ========================================== -->
+        <section id="screen-gameover" class="hidden w-full max-w-2xl rounded-2xl bg-[#0c0c24]/95 p-5 sm:p-8 box-glow-pink text-center space-y-5">
+            <div>
+                <p id="gameover-subtitle" class="font-arcade text-[10px] sm:text-xs text-cyan-300 tracking-widest mb-2">
+                    FIN DE LA SIMULACIÓN
+                </p>
+                <h2 id="gameover-title" class="font-arcade text-2xl sm:text-4xl text-pink-500 text-glow-pink">
+                    GAME OVER
+                </h2>
+            </div>
+
+            <!-- Resumen de Estadísticas -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 bg-[#070716] p-3.5 sm:p-4 rounded-xl border border-cyan-500/40">
+                <div>
+                    <span class="block text-[10px] sm:text-xs text-gray-400">PUNTAJE FINAL</span>
+                    <span id="final-score" class="font-arcade text-sm sm:text-xl text-green-400 text-glow-green">0</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] sm:text-xs text-gray-400">ACIERTOS</span>
+                    <span id="final-correct" class="font-arcade text-sm sm:text-xl text-cyan-300">0/16</span>
+                </div>
+                <div>
+                    <span class="block text-[10px] sm:text-xs text-gray-400">PRECISIÓN</span>
+                    <span id="final-accuracy" class="font-arcade text-sm sm:text-xl text-yellow-300">0%</span>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DE NUEVO RÉCORD TOP 10 (INGRESO DE 3 INICIALES) -->
+            <div id="new-record-box" class="hidden rounded-xl bg-gradient-to-b from-yellow-950/60 to-[#09091d] p-4 sm:p-6 box-glow-yellow space-y-4">
+                <div class="space-y-1">
+                    <span class="inline-block px-3 py-1 rounded-full bg-yellow-400 text-black font-arcade text-[9px] sm:text-[10px] animate-bounce">
+                        ★ ¡NUEVO RÉCORD TOP 10! ★
+                    </span>
+                    <h3 class="font-arcade text-xs sm:text-base text-yellow-300 text-glow-yellow pt-1">
+                        INGRESA TUS 3 INICIALES
+                    </h3>
+                    <p class="text-xs text-yellow-100/80">
+                        Usa los botones ▲ / ▼ o escribe tus letras directamente
+                    </p>
+                </div>
+
+                <!-- Selector Estilo Máquina Recreativa de 3 Letras -->
+                <div class="flex items-center justify-center gap-3 sm:gap-5 py-2">
+                    <!-- Letra 1 -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <button type="button" data-idx="0" data-dir="1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▲</button>
+                        <input id="initial-0" type="text" maxlength="1" value="A" class="initial-input w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-black border-2 border-yellow-400 text-center font-arcade text-2xl sm:text-3xl text-yellow-300 text-glow-yellow uppercase focus:outline-none focus:border-pink-500" />
+                        <button type="button" data-idx="0" data-dir="-1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▼</button>
+                    </div>
+
+                    <!-- Letra 2 -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <button type="button" data-idx="1" data-dir="1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▲</button>
+                        <input id="initial-1" type="text" maxlength="1" value="A" class="initial-input w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-black border-2 border-yellow-400 text-center font-arcade text-2xl sm:text-3xl text-yellow-300 text-glow-yellow uppercase focus:outline-none focus:border-pink-500" />
+                        <button type="button" data-idx="1" data-dir="-1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▼</button>
+                    </div>
+
+                    <!-- Letra 3 -->
+                    <div class="flex flex-col items-center gap-1.5">
+                        <button type="button" data-idx="2" data-dir="1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▲</button>
+                        <input id="initial-2" type="text" maxlength="1" value="A" class="initial-input w-14 h-16 sm:w-16 sm:h-20 rounded-xl bg-black border-2 border-yellow-400 text-center font-arcade text-2xl sm:text-3xl text-yellow-300 text-glow-yellow uppercase focus:outline-none focus:border-pink-500" />
+                        <button type="button" data-idx="2" data-dir="-1" class="btn-letter-step btn-arcade w-12 h-9 sm:w-14 sm:h-10 rounded-lg bg-cyan-950 border border-cyan-400 text-cyan-300 font-arcade text-xs hover:bg-cyan-800">▼</button>
+                    </div>
+                </div>
+
+                <button id="btn-save-score" class="btn-arcade w-full sm:w-auto px-6 py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black font-arcade text-xs border-2 border-white shadow-[0_0_15px_rgba(255,230,0,0.7)] cursor-pointer">
+                    💾 REGISTRAR EN TOP 10
+                </button>
+            </div>
+
+            <!-- Mensaje si no alcanzó el Top 10 -->
+            <div id="no-record-box" class="hidden p-3 rounded-xl bg-[#070716] border border-gray-700 text-xs sm:text-sm text-gray-300">
+                ¡Sigue repasando los conceptos de Aprendizaje y Memoria para entrar al Salón de la Fama!
+            </div>
+
+            <!-- Botones Post-Partida -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <button id="btn-play-again" class="btn-arcade w-full sm:w-auto px-6 py-3.5 rounded-xl bg-green-500 hover:bg-green-400 text-black font-arcade text-xs border-2 border-green-200 shadow-[0_0_15px_rgba(57,255,20,0.5)] cursor-pointer">
+                    ↻ JUGAR DE NUEVO
+                </button>
+                <button id="btn-view-top10-end" class="btn-arcade w-full sm:w-auto px-5 py-3.5 rounded-xl bg-cyan-950 hover:bg-cyan-900 text-cyan-200 font-arcade text-[10px] sm:text-xs border-2 border-cyan-400 cursor-pointer">
+                    🏆 VER TOP 10
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PANTALLA 4: MODAL / VISTA DEDICADA TOP 10  -->
+        <!-- ========================================== -->
+        <section id="screen-leaderboard" class="hidden w-full max-w-2xl rounded-2xl bg-[#0c0c24]/95 p-5 sm:p-8 box-glow-yellow space-y-5">
+            <div class="flex items-center justify-between border-b border-yellow-500/40 pb-3">
+                <div>
+                    <h2 class="font-arcade text-sm sm:text-lg text-yellow-300 text-glow-yellow">🏆 TOP 10 ARCADE</h2>
+                    <p class="text-xs text-cyan-300 mt-1">Mejores puntajes • Psicología II CCH UNAM</p>
+                </div>
+                <button id="btn-close-leaderboard" class="btn-arcade px-3 py-2 rounded-lg bg-pink-950 border border-pink-500 text-pink-300 font-arcade text-[10px]">
+                    ✖ CERRAR
+                </button>
+            </div>
+
+            <div id="full-leaderboard-list" class="space-y-2">
+                <!-- Generado dinámicamente -->
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-yellow-500/30 text-xs text-gray-400">
+                <span>Comparte el enlace con tu grupo para competir</span>
+                <button id="btn-share-from-lb" class="btn-arcade px-4 py-2 rounded-lg bg-purple-900 hover:bg-purple-800 border border-purple-400 text-purple-100 font-bold flex items-center gap-1.5">
+                    <span>📋</span> COPIAR ENLACE DEL JUEGO
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-cyan-500/20 bg-[#070712] py-2.5 px-4 text-center text-[11px] text-gray-400 z-10">
+        <p>Colegio de Ciencias y Humanidades (CCH - UNAM) • Materia: Psicología II • Unidad: Aprendizaje y Memoria</p>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT PRINCIPAL Y FIREBASE FIRESTORE      -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. BANCO ACADÉMICO DE PREGUNTAS (38 PREGUNTAS - CCH UNAM PSICOLOGÍA II)
+        // =========================================================================
+        const QUESTION_BANK = [
+            // --- NIVEL 1: CONDICIONAMIENTO CLÁSICO Y OPERANTE (10 preguntas) ---
+            {
+                level: 1,
+                category: "Condicionamiento Clásico",
+                enemy: "REFLEJO DE PAVLOV",
+                question: "En el experimento clásico de Iván Pavlov, ¿qué papel desempeñaba el sonido de la campana ANTES de asociarse con la comida?",
+                options: [
+                    "Estímulo Neutro (EN)",
+                    "Estímulo Incondicionado (EI)",
+                    "Respuesta Condicionada (RC)",
+                    "Estímulo Condicionado (EC)"
+                ],
+                correct: 0,
+                explanation: "Antes del aprendizaje, la campana no provocaba salivación, por lo que funcionaba como un Estímulo Neutro (EN)."
+            },
+            {
+                level: 1,
+                category: "Condicionamiento Clásico",
+                enemy: "EXTINCIÓN NEURONAL",
+                question: "Si presentamos repetidamente el Estímulo Condicionado (campana) sin el Estímulo Incondicionado (comida), la respuesta condicionada disminuye hasta desaparecer. Este fenómeno se llama:",
+                options: [
+                    "Generalización de estímulo",
+                    "Extinción",
+                    "Recuperación espontánea",
+                    "Castigo negativo"
+                ],
+                correct: 1,
+                explanation: "La extinción ocurre cuando se rompe la asociación al presentar el EC sin el EI de manera reiterada."
+            },
+            {
+                level: 1,
+                category: "Condicionamiento Clásico",
+                enemy: "ECOS DEL PASADO",
+                question: "Después de un periodo de descanso tras la extinción, el organismo vuelve a emitir la Respuesta Condicionada ante el EC. ¿Cómo se denomina este fenómeno?",
+                options: [
+                    "Moldeamiento",
+                    "Discriminación",
+                    "Recuperación espontánea",
+                    "Aprendizaje latente"
+                ],
+                correct: 2,
+                explanation: "La recuperación espontánea demuestra que la extinción no borra por completo la huella del condicionamiento previo."
+            },
+            {
+                level: 1,
+                category: "Condicionamiento Clásico",
+                enemy: "FOBIA DE ALBERT",
+                question: "Un niño que fue asustado por un perro blanco ahora siente temor ante cualquier animal peludo y blanco (conejos, gatos). Esto ejemplifica la:",
+                options: [
+                    "Discriminación de estímulos",
+                    "Generalización de estímulos",
+                    "Interferencia retroactiva",
+                    "Inhibición latente"
+                ],
+                correct: 1,
+                explanation: "La generalización ocurre cuando un organismo responde de manera similar a estímulos parecidos al Estímulo Condicionado original."
+            },
+            {
+                level: 1,
+                category: "Condicionamiento Operante",
+                enemy: "CAJA DE THORNDIKE",
+                question: "Edward Thorndike formuló la 'Ley del Efecto', la cual establece que:",
+                options: [
+                    "Las conductas seguidas de consecuencias satisfactorias tienden a repetirse",
+                    "Todo aprendizaje ocurre únicamente por observación de modelos",
+                    "La memoria a corto plazo tiene capacidad ilimitada",
+                    "Los reflejos innatos no pueden modificarse"
+                ],
+                correct: 0,
+                explanation: "La Ley del Efecto de Thorndike es la base del condicionamiento operante de B.F. Skinner."
+            },
+            {
+                level: 1,
+                category: "Condicionamiento Operante",
+                enemy: "CÁMARA DE SKINNER",
+                question: "En el condicionamiento operante de Skinner, ¿en qué consiste el REFORZAMIENTO NEGATIVO?",
+                options: [
+                    "Aplicar un estímulo aversivo para disminuir una conducta",
+                    "Retirar un estímulo desagradable para aumentar la probabilidad de una conducta",
+                    "Quitar un privilegio después de una mala acción",
+                    "Ignorar una conducta hasta que desaparezca"
+                ],
+                correct: 1,
+                explanation: "Todo reforzamiento (positivo o negativo) AUMENTA la conducta; el negativo lo hace eliminando algo aversivo (ej. tomar un analgésico para quitar el dolor)."
+            },
+            {
+                level: 1,
+                category: "Condicionamiento Operante",
+                enemy: "ESCUDO DE SANCIONES",
+                question: "Un estudiante del CCH llega tarde a casa y sus padres le quitan el uso de su consola de videojuegos durante una semana para que no vuelva a llegar tarde. Esto es un ejemplo de:",
+                options: [
+                    "Reforzamiento negativo",
+                    "Castigo positivo",
+                    "Castigo negativo (costo de respuesta)",
+                    "Programa de razón variable"
+                ],
+                correct: 2,
+                explanation: "Es castigo negativo porque se RETIRA un estímulo agradable (la consola) con el objetivo de DISMINUIR la conducta de llegar tarde."
+            },
+            {
+                level: 1,
+                category: "Programas de Reforzamiento",
+                enemy: "AZAR DE LAS VEGAS",
+                question: "¿Qué programa de reforzamiento mantiene tasas muy altas y constantes de respuesta y es altamente resistente a la extinción (como en los juegos de azar)?",
+                options: [
+                    "Intervalo fijo",
+                    "Razón fija",
+                    "Razón variable",
+                    "Intervalo variable"
+                ],
+                correct: 2,
+                explanation: "En el programa de razón variable se refuerza después de un número impredecible de respuestas, generando gran persistencia."
+            },
+            {
+                level: 1,
+                category: "Condicionamiento Operante",
+                enemy: "ESCULTOR DE CONDUCTA",
+                question: "La técnica operante que consiste en reforzar aproximaciones sucesivas hacia una conducta meta compleja se denomina:",
+                options: [
+                    "Moldeamiento (shaping)",
+                    "Contracondicionamiento",
+                    "Priming semántico",
+                    "Habituación"
+                ],
+                correct: 0,
+                explanation: "El moldeamiento permite enseñar conductas nuevas reforzando cada pequeño paso que se acerca al objetivo final."
+            },
+            {
+                level: 1,
+                category: "Programas de Reforzamiento",
+                enemy: "RELOJ DE EXÁMENES",
+                question: "Estudiar intensamente solo la noche anterior a cada examen parcial programado cada mes refleja el patrón típico de un programa de:",
+                options: [
+                    "Razón variable",
+                    "Intervalo fijo",
+                    "Razón fija",
+                    "Reforzamiento continuo"
+                ],
+                correct: 1,
+                explanation: "En los programas de intervalo fijo, la respuesta aumenta aceleradamente justo antes de que se cumpla el tiempo establecido."
+            },
+
+            // --- NIVEL 2: APRENDIZAJE SOCIAL Y COGNITIVO (9 preguntas) ---
+            {
+                level: 2,
+                category: "Aprendizaje Social",
+                enemy: "MUÑECO BOBO",
+                question: "Albert Bandura demostró en su famoso experimento del 'Muñeco Bobo' que los niños pueden adquirir conductas agresivas mediante:",
+                options: [
+                    "Condicionamiento clásico vicario",
+                    "Aprendizaje observacional o modelamiento",
+                    "Ensayo y error ciego",
+                    "Castigo positivo directo"
+                ],
+                correct: 1,
+                explanation: "Bandura demostró que aprendemos observando las conductas de otros (modelos) y las consecuencias que reciben."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Social",
+                enemy: "CUATRO FASES DE BANDURA",
+                question: "Según Albert Bandura, ¿cuáles son los cuatro procesos necesarios para que ocurra el aprendizaje por observación?",
+                options: [
+                    "Estímulo, respuesta, refuerzo y castigo",
+                    "Atención, retención, reproducción motora y motivación",
+                    "Codificación, almacenamiento, consolidación y olvido",
+                    "Asimilación, acomodación, equilibrio y esquema"
+                ],
+                correct: 1,
+                explanation: "Para aprender de un modelo debemos atenderlo, retener la imagen en memoria, poder reproducirla físicamente y tener motivación."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Social",
+                enemy: "REFUERZO VICARIO",
+                question: "Si un alumno observa que su compañero recibe una felicitación del profesor por participar en clase y decide empezar a participar también, ocurre un:",
+                options: [
+                    "Reforzamiento vicario",
+                    "Castigo vicario",
+                    "Condicionamiento de segundo orden",
+                    "Insight súbito"
+                ],
+                correct: 0,
+                explanation: "El reforzamiento vicario sucede cuando aumentamos una conducta tras ver que otra persona es premiada por realizarla."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Cognitivo",
+                enemy: "CHIMPANCÉ SULTÁN",
+                question: "Wolfgang Köhler estudió el aprendizaje en chimpancés (como Sultán alcanzando plátanos con cajas o cañas) y descubrió la comprensión súbita de un problema llamada:",
+                options: [
+                    "Aprendizaje latente",
+                    "Insight (discernimiento súbito)",
+                    "Troquelado o impronta",
+                    "Sensibilización"
+                ],
+                correct: 1,
+                explanation: "El insight es la reorganización perceptiva repentina de los elementos de un problema que permite hallar la solución de golpe."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Cognitivo",
+                enemy: "LABERINTO DE TOLMAN",
+                question: "Edward Tolman demostró con ratas en laberintos que los organismos forman representaciones mentales espaciales llamadas:",
+                options: [
+                    "Engramas motores",
+                    "Mapas cognitivos",
+                    "Esquemas reflejos",
+                    "Redes icónicas"
+                ],
+                correct: 1,
+                explanation: "Tolman probó que los animales construyen mapas cognitivos del entorno sin necesidad de reforzamiento inmediato."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Cognitivo",
+                enemy: "CONOCIMIENTO OCULTO",
+                question: "Aquel aprendizaje que ocurre sin reforzamiento evidente y permanece oculto hasta que existe un incentivo o necesidad para demostrarlo se llama:",
+                options: [
+                    "Aprendizaje latente",
+                    "Habituación",
+                    "Priming perceptivo",
+                    "Condicionamiento operante"
+                ],
+                correct: 0,
+                explanation: "El aprendizaje latente demuestra la diferencia entre adquirir un conocimiento y ejecutarlo conductualmente."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Cognitivo",
+                enemy: "INDEFENSIÓN APRENDIDA",
+                question: "Martin Seligman describió el fenómeno en el cual un organismo deja de intentar escapar de una situación aversiva tras haber sufrido eventos incontrolables previos:",
+                options: [
+                    "Resiliencia cognitiva",
+                    "Indefensión aprendida (desesperanza)",
+                    "Extinción operante",
+                    "Bloqueo emocional"
+                ],
+                correct: 1,
+                explanation: "La indefensión aprendida ocurre cuando el sujeto aprende que sus acciones no tienen efecto sobre las consecuencias."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Básico",
+                enemy: "FILTRO SENSORIAL",
+                question: "Cuando entras a un salón con un ventilador ruidoso, al principio te molesta, pero tras unos minutos dejas de percibirlo. Este aprendizaje no asociativo se denomina:",
+                options: [
+                    "Sensibilización",
+                    "Habituación",
+                    "Extinción",
+                    "Amnesia"
+                ],
+                correct: 1,
+                explanation: "La habituación es la disminución de la respuesta ante un estímulo repetido e inofensivo."
+            },
+            {
+                level: 2,
+                category: "Aprendizaje Social",
+                enemy: "AUTOEFICACIA",
+                question: "¿Cómo llamó Bandura a la creencia personal sobre las propias capacidades para organizar y ejecutar acciones necesarias para lograr una meta?",
+                options: [
+                    "Autoeficacia",
+                    "Autoconcepto icónico",
+                    "Locus de control externo",
+                    "Condicionamiento autonómico"
+                ],
+                correct: 0,
+                explanation: "Una alta autoeficacia influye directamente en el esfuerzo, la perseverancia y el éxito académico del estudiante."
+            },
+
+            // --- NIVEL 3: SISTEMAS Y TIPOS DE MEMORIA (10 preguntas) ---
+            {
+                level: 3,
+                category: "Procesos de Memoria",
+                enemy: "TRES FASES MNÉSICAS",
+                question: "¿Cuál es el orden secuencial correcto de los tres procesos básicos de la memoria?",
+                options: [
+                    "Almacenamiento → Codificación → Recuperación",
+                    "Codificación → Almacenamiento → Recuperación",
+                    "Recuperación → Almacenamiento → Codificación",
+                    "Percepción → Olvido → Consolidación"
+                ],
+                correct: 1,
+                explanation: "Primero transformamos la información (codificación), luego la retenemos en el tiempo (almacenamiento) y finalmente la evocamos (recuperación)."
+            },
+            {
+                level: 3,
+                category: "Modelo Multialmacén",
+                enemy: "ATKINSON Y SHIFFRIN",
+                question: "Según el modelo multialmacén de Atkinson y Shiffrin (1968), ¿cuáles son los tres sistemas estructurales de memoria?",
+                options: [
+                    "Icónica, Ecoica y Háptica",
+                    "Memoria Sensorial, Memoria a Corto Plazo y Memoria a Largo Plazo",
+                    "Episódica, Semántica y Procedimental",
+                    "Consciente, Preconsciente e Inconsciente"
+                ],
+                correct: 1,
+                explanation: "El modelo modal propone el paso de la información desde el registro sensorial hacia la MCP y posteriormente a la MLP."
+            },
+            {
+                level: 3,
+                category: "Memoria Sensorial",
+                enemy: "DESTELLO ICÓNICO",
+                question: "La memoria sensorial visual que retiene una imagen exacta durante apenas fracciones de segundo (aprox. 250-500 ms) se denomina:",
+                options: [
+                    "Memoria ecoica",
+                    "Memoria icónica",
+                    "Memoria de trabajo",
+                    "Memoria semántica"
+                ],
+                correct: 1,
+                explanation: "George Sperling estudió la memoria icónica, que mantiene brevemente la huella visual antes de desvanecerse."
+            },
+            {
+                level: 3,
+                category: "Memoria Sensorial",
+                enemy: "ECO AUDITIVO",
+                question: "¿Qué tipo de memoria sensorial nos permite comprender el final de una frase hablada al retener los sonidos durante 2 a 4 segundos?",
+                options: [
+                    "Memoria ecoica",
+                    "Memoria icónica",
+                    "Memoria procedimental",
+                    "Memoria prospectiva"
+                ],
+                correct: 0,
+                explanation: "La memoria ecoica retiene información auditiva unos segundos más que la icónica, facilitando la comprensión del lenguaje."
+            },
+            {
+                level: 3,
+                category: "Memoria a Corto Plazo",
+                enemy: "NÚMERO MÁGICO DE MILLER",
+                question: "George Miller propuso que la capacidad promedio de la Memoria a Corto Plazo (MCP) sin agrupación es de:",
+                options: [
+                    "7 ± 2 elementos (chunks)",
+                    "20 ± 5 elementos",
+                    "Ilimitada en capacidad y duración",
+                    "Solo 2 elementos simultáneos"
+                ],
+                correct: 0,
+                explanation: "El famoso 'número mágico 7 más/menos 2' describe el límite de amplitud de la MCP, ampliable mediante el agrupamiento (chunking)."
+            },
+            {
+                level: 3,
+                category: "Memoria de Trabajo",
+                enemy: "MODELO DE BADDELEY",
+                question: "Alan Baddeley amplió el concepto de MCP proponiendo la 'Memoria de Trabajo', dirigida por un sistema de control atencional llamado:",
+                options: [
+                    "Ejecutivo central",
+                    "Bucle fonológico",
+                    "Agenda visoespacial",
+                    "Almacén ecoico"
+                ],
+                correct: 0,
+                explanation: "El Ejecutivo Central coordina al bucle fonológico (información verbal) y la agenda visoespacial (imágenes y espacio)."
+            },
+            {
+                level: 3,
+                category: "Memoria a Largo Plazo",
+                enemy: "ARCHIVO AUTOBIOGRÁFICO",
+                question: "Recordar tu primer día de clases en el plantel del CCH UNAM, con detalles de lugar, emociones y momento, corresponde a la memoria:",
+                options: [
+                    "Semántica",
+                    "Episódica",
+                    "Procedimental",
+                    "Ecoica"
+                ],
+                correct: 1,
+                explanation: "La memoria episódica almacena experiencias personales ubicadas en un tiempo y espacio específicos."
+            },
+            {
+                level: 3,
+                category: "Memoria a Largo Plazo",
+                enemy: "ENCICLOPEDIA MENTAL",
+                question: "Saber que la capital de Francia es París o conocer la definición de 'sinapsis' sin recordar cuándo lo aprendiste pertenece a la memoria:",
+                options: [
+                    "Episódica",
+                    "Semántica",
+                    "Procedimental",
+                    "Sensorial"
+                ],
+                correct: 1,
+                explanation: "La memoria semántica es nuestro almacén de conocimientos generales, conceptos, lenguaje y hechos del mundo."
+            },
+            {
+                level: 3,
+                category: "Memoria Implícita",
+                enemy: "HÁBITOS MOTORES",
+                question: "Andar en bicicleta, escribir en teclado sin mirar o atarse las agujetas dependen principalmente de la memoria:",
+                options: [
+                    "Declarativa explícita",
+                    "Procedimental (no declarativa / implícita)",
+                    "Episódica",
+                    "Icónica"
+                ],
+                correct: 1,
+                explanation: "La memoria procedimental conserva habilidades motoras y hábitos que ejecutamos de forma automática e inconsciente."
+            },
+            {
+                level: 3,
+                category: "Estrategias de Memoria",
+                enemy: "REPASO ELABORATIVO",
+                question: "¿Qué estrategia es más eficaz para transferir información a la Memoria a Largo Plazo según Craik y Lockhart (niveles de procesamiento)?",
+                options: [
+                    "Repaso de mantenimiento mecánico",
+                    "Procesamiento profundo o repaso elaborativo (asociar con significados)",
+                    "Lectura superficial sin atención",
+                    "Bloqueo por interferencia"
+                ],
+                correct: 1,
+                explanation: "El repaso elaborativo relaciona la información nueva con conocimientos previos, logrando una huella mnésica más duradera."
+            },
+
+            // --- NIVEL 4: OLVIDO Y BASES NEUROBIOLÓGICAS (9 preguntas) ---
+            {
+                level: 4,
+                category: "Psicología del Olvido",
+                enemy: "CURVA DE EBBINGHAUS",
+                question: "¿Qué descubrió Hermann Ebbinghaus al estudiar el olvido con sílabas sin sentido?",
+                options: [
+                    "El olvido es muy rápido durante las primeras horas y luego se estabiliza",
+                    "Nunca olvidamos nada si lo leemos una sola vez",
+                    "El olvido ocurre únicamente después de 10 años",
+                    "La memoria sensorial dura más que la semántica"
+                ],
+                correct: 0,
+                explanation: "La Curva del Olvido de Ebbinghaus muestra una caída abrupta justo tras el aprendizaje, lo cual se combate con el repaso espaciado."
+            },
+            {
+                level: 4,
+                category: "Teorías del Olvido",
+                enemy: "CHOQUE PROACTIVO",
+                question: "Cambias tu contraseña del correo escolar, pero al intentar entrar sigues escribiendo tu contraseña antigua. Esto se debe a la:",
+                options: [
+                    "Interferencia proactiva",
+                    "Interferencia retroactiva",
+                    "Amnesia retrógrada",
+                    "Represión motriz"
+                ],
+                correct: 0,
+                explanation: "En la interferencia PROactiva, la información vieja (contraseña anterior) estorba el recuerdo de la información nueva."
+            },
+            {
+                level: 4,
+                category: "Teorías del Olvido",
+                enemy: "CHOQUE RETROACTIVO",
+                question: "Estudias francés hoy y eso provoca que olvides vocabulario de inglés que habías estudiado ayer. Este fenómeno es:",
+                options: [
+                    "Interferencia proactiva",
+                    "Interferencia retroactiva",
+                    "Consolidación sináptica",
+                    "Priming positivo"
+                ],
+                correct: 1,
+                explanation: "En la interferencia RETROactiva, el aprendizaje nuevo (francés) interfiere hacia atrás con recuerdos previos (inglés)."
+            },
+            {
+                level: 4,
+                category: "Trastornos de Memoria",
+                enemy: "AMNESIA ANTERÓGRADA",
+                question: "Un paciente sufre una lesión cerebral y, aunque recuerda su infancia, es incapaz de formar nuevos recuerdos a largo plazo después del accidente. Padece:",
+                options: [
+                    "Amnesia retrógrada",
+                    "Amnesia anterógrada",
+                    "Hipermnesia",
+                    "Efecto de recencia"
+                ],
+                correct: 1,
+                explanation: "La amnesia anterógrada impide consolidar nueva información hacia adelante (como el célebre caso del paciente H.M.)."
+            },
+            {
+                level: 4,
+                category: "Trastornos de Memoria",
+                enemy: "AMNESIA RETRÓGRADA",
+                question: "La pérdida de recuerdos ocurridos ANTES de un traumatismo craneoencefálico o choque emocional se denomina:",
+                options: [
+                    "Amnesia retrógrada",
+                    "Amnesia anterógrada",
+                    "Memoria ecoica",
+                    "Agnosia visual"
+                ],
+                correct: 0,
+                explanation: "La amnesia retrógrada afecta la recuperación de eventos pasados previos a la lesión."
+            },
+            {
+                level: 4,
+                category: "Neurobiología de la Memoria",
+                enemy: "GUARDIÁN DEL HIPOCAMPO",
+                question: "¿Qué estructura del sistema límbico es fundamental para consolidar recuerdos declarativos (episódicos y semánticos) de MCP a MLP?",
+                options: [
+                    "El cerebelo",
+                    "El hipocampo",
+                    "El bulbo raquídeo",
+                    "El quiasma óptico"
+                ],
+                correct: 1,
+                explanation: "El hipocampo actúa como centro de consolidación de la memoria explícita antes de distribuirse a la corteza cerebral."
+            },
+            {
+                level: 4,
+                category: "Neurobiología de la Memoria",
+                enemy: "CENTINELA EMOCIONAL",
+                question: "¿Qué estructura cerebral modula la intensidad de los recuerdos con fuerte carga emocional (como el miedo o la alegría)?",
+                options: [
+                    "La amígdala cerebral",
+                    "La médula espinal",
+                    "El cuerpo calloso",
+                    "La glándula pineal"
+                ],
+                correct: 0,
+                explanation: "La amígdala fortalece la consolidación de memorias emocionalmente significativas (memorias destello)."
+            },
+            {
+                level: 4,
+                category: "Neurobiología de la Memoria",
+                enemy: "PLASTICIDAD SINÁPTICA",
+                question: "El fortalecimiento duradero en la comunicación entre dos neuronas tras una estimulación repetida, considerado la base celular del aprendizaje y la memoria, se llama:",
+                options: [
+                    "Potenciación a Largo Plazo (PLP)",
+                    "Poda axonal destructiva",
+                    "Período refractario absoluto",
+                    "Inhibición lateral"
+                ],
+                correct: 0,
+                explanation: "La Potenciación a Largo Plazo (PLP) aumenta la eficiencia sináptica y la plasticidad neuronal."
+            },
+            {
+                level: 4,
+                category: "Neurobiología de la Memoria",
+                enemy: "CORTEZA PREFRONTAL",
+                question: "¿Qué región cerebral cumple un papel clave en la memoria de trabajo, la planificación y el control ejecutivo?",
+                options: [
+                    "Corteza prefrontal",
+                    "Lóbulo occipital primario",
+                    "Puente de Varolio",
+                    "Tálamo auditivo"
+                ],
+                correct: 0,
+                explanation: "La corteza prefrontal sostiene activamente la información temporalmente mientras razonamos o resolvemos problemas."
+            }
+        ];
+
+        // =========================================================================
+        // 2. SINTETIZADOR RETRO DE AUDIO (WEB AUDIO API - SIN ARCHIVOS EXTERNOS)
+        // =========================================================================
+        class RetroAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playTone(freq, type, duration, startTime = 0, vol = 0.15) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + startTime);
+
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(this.ctx.currentTime + startTime);
+                    osc.stop(this.ctx.currentTime + startTime + duration);
+                } catch (e) {
+                    // Ignorar si el navegador bloquea audio antes de interacción
+                }
+            }
+
+            sfxSelect() {
+                this.playTone(520, 'square', 0.08, 0, 0.1);
+            }
+
+            sfxStart() {
+                this.playTone(330, 'square', 0.1, 0, 0.12);
+                this.playTone(440, 'square', 0.1, 0.09, 0.12);
+                this.playTone(659, 'square', 0.22, 0.18, 0.14);
+            }
+
+            sfxLaserHit() {
+                // Disparo láser + explosión feliz
+                this.playTone(880, 'sawtooth', 0.12, 0, 0.14);
+                this.playTone(440, 'sawtooth', 0.12, 0.06, 0.14);
+                this.playTone(587.33, 'square', 0.12, 0.14, 0.14);
+                this.playTone(880, 'square', 0.25, 0.24, 0.16);
+            }
+
+            sfxDamage() {
+                this.playTone(200, 'sawtooth', 0.18, 0, 0.18);
+                this.playTone(130, 'sawtooth', 0.28, 0.14, 0.18);
+            }
+
+            sfxNewRecord() {
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                notes.forEach((n, idx) => {
+                    this.playTone(n, 'square', 0.14, idx * 0.12, 0.15);
+                });
+            }
+
+            sfxGameOver() {
+                const notes = [392, 349.23, 329.63, 261.63];
+                notes.forEach((n, idx) => {
+                    this.playTone(n, 'triangle', 0.22, idx * 0.2, 0.16);
+                });
+            }
+        }
+
+        const audio = new RetroAudio();
+
+        // =========================================================================
+        // 3. PERSISTENCIA TOP 10 (FIREBASE FIRESTORE + RESPALDO LOCALSTORAGE)
+        // =========================================================================
+        const DEFAULT_SCORES = [
+            { initials: "CCH", score: 2850, level: 4, date: "UNAM" },
+            { initials: "PAV", score: 2600, level: 4, date: "UNAM" },
+            { initials: "SKI", score: 2400, level: 4, date: "UNAM" },
+            { initials: "BAN", score: 2150, level: 3, date: "UNAM" },
+            { initials: "EBB", score: 1900, level: 3, date: "UNAM" },
+            { initials: "KOH", score: 1650, level: 3, date: "UNAM" },
+            { initials: "TOL", score: 1400, level: 2, date: "UNAM" },
+            { initials: "BAD", score: 1150, level: 2, date: "UNAM" },
+            { initials: "THO", score: 900,  level: 2, date: "UNAM" },
+            { initials: "PSI", score: 650,  level: 1, date: "UNAM" }
+        ];
+
+        const LOCAL_STORAGE_KEY = "neuro_arcade_cch_top10_v1";
+        let leaderboardData = [...DEFAULT_SCORES];
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let useFirestore = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cch-unam-neuro-arcade';
+
+        function loadLocalFallback() {
+            try {
+                const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        leaderboardData = parsed
+                            .sort((a, b) => b.score - a.score)
+                            .slice(0, 10);
+                    }
+                }
+            } catch (e) {
+                console.warn("No se pudo leer localStorage:", e);
+            }
+            renderLeaderboards();
+        }
+
+        function saveLocalFallback(newList) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(newList.slice(0, 10)));
+            } catch (e) {
+                console.warn("No se pudo guardar en localStorage:", e);
+            }
+        }
+
+        async function initFirebaseRanking() {
+            const badge = document.getElementById("db-status-badge");
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    throw new Error("Configuración de Firebase no presente en entorno.");
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Regla 3: Autenticar primero antes de consultar
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) throw new Error("Sin sesión de usuario");
+
+                useFirestore = true;
+                if (badge) {
+                    badge.textContent = "● ONLINE • TOP 10 GLOBAL";
+                    badge.className = "text-[10px] px-2 py-0.5 rounded bg-green-950 text-green-300 border border-green-500/50";
+                }
+
+                // Regla 1 & 2: Ruta estricta pública sin orderBy/limit compuestos
+                const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'highscores');
+                onSnapshot(scoresCol, (snapshot) => {
+                    const fetched = [];
+                    snapshot.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        if (d && typeof d.score === 'number' && d.initials) {
+                            fetched.push({
+                                initials: String(d.initials).substring(0, 3).toUpperCase(),
+                                score: Number(d.score),
+                                level: Number(d.level || 1),
+                                date: d.date || "CCH"
+                            });
+                        }
+                    });
+
+                    // Combinar con valores semilla si hay menos de 10 registros reales
+                    const combined = [...fetched];
+                    if (combined.length < 10) {
+                        for (const seed of DEFAULT_SCORES) {
+                            if (combined.length >= 10) break;
+                            combined.push(seed);
+                        }
+                    }
+
+                    combined.sort((a, b) => b.score - a.score);
+                    leaderboardData = combined.slice(0, 10);
+                    saveLocalFallback(leaderboardData);
+                    renderLeaderboards();
+                }, (err) => {
+                    console.warn("Error en listener de Firestore, usando respaldo local:", err);
+                    useFirestore = false;
+                    loadLocalFallback();
+                });
+
+            } catch (error) {
+                console.info("Modo respaldo local activado:", error.message);
+                useFirestore = false;
+                if (badge) {
+                    badge.textContent = "● RANKING LOCAL";
+                }
+                loadLocalFallback();
+            }
+        }
+
+        async function submitHighScore(initials, score, level) {
+            const cleanInitials = initials.replace(/[^A-ZÑ]/gi, '').toUpperCase().padEnd(3, 'A').slice(0, 3);
+            const today = new Date();
+            const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+            const newEntry = {
+                initials: cleanInitials,
+                score: Math.round(score),
+                level: level,
+                date: dateStr,
+                createdAt: Date.now()
+            };
+
+            // Actualizar inmediatamente en memoria y localStorage
+            const updated = [...leaderboardData, newEntry]
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 10);
+            leaderboardData = updated;
+            saveLocalFallback(leaderboardData);
+            renderLeaderboards();
+
+            // Guardar en Firestore si está conectado
+            if (useFirestore && db && currentUser) {
+                try {
+                    const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'highscores');
+                    await addDoc(scoresCol, newEntry);
+                } catch (e) {
+                    console.warn("No se pudo sincronizar puntaje en la nube:", e);
+                }
+            }
+        }
+
+        function qualifiesForTop10(score) {
+            if (score <= 0) return false;
+            if (leaderboardData.length < 10) return true;
+            const lowestTop10 = leaderboardData[leaderboardData.length - 1].score;
+            return score > lowestTop10;
+        }
+
+        function renderLeaderboards() {
+            const containers = [
+                document.getElementById("menu-leaderboard-list"),
+                document.getElementById("full-leaderboard-list")
+            ];
+
+            containers.forEach((container) => {
+                if (!container) return;
+                container.innerHTML = "";
+
+                leaderboardData.slice(0, 10).forEach((entry, index) => {
+                    const rank = index + 1;
+                    let rankBadge = `<span class="text-cyan-400 font-arcade text-[10px] w-7 inline-block">#${rank}</span>`;
+                    let rowStyle = "bg-[#0d0d24] border-cyan-500/20 text-gray-200";
+
+                    if (rank === 1) {
+                        rankBadge = `<span class="text-yellow-300 font-arcade text-xs w-7 inline-block">🥇</span>`;
+                        rowStyle = "bg-yellow-950/40 border-yellow-400/60 text-yellow-200 font-bold";
+                    } else if (rank === 2) {
+                        rankBadge = `<span class="text-gray-200 font-arcade text-xs w-7 inline-block">🥈</span>`;
+                        rowStyle = "bg-slate-800/40 border-slate-400/40 text-gray-100";
+                    } else if (rank === 3) {
+                        rankBadge = `<span class="text-amber-500 font-arcade text-xs w-7 inline-block">🥉</span>`;
+                        rowStyle = "bg-amber-950/30 border-amber-500/40 text-amber-200";
+                    }
+
+                    const row = document.createElement("div");
+                    row.className = `flex items-center justify-between px-3 py-2 rounded-lg border ${rowStyle}`;
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 sm:gap-3">
+                            ${rankBadge}
+                            <span class="font-arcade text-xs sm:text-sm tracking-widest text-pink-400">${entry.initials}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/50 text-cyan-300 border border-cyan-500/30">NV.${entry.level || 1}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-[10px] text-gray-400 hidden sm:inline">${entry.date || ''}</span>
+                            <span class="font-arcade text-xs sm:text-sm text-green-400">${String(entry.score).padStart(6, '0')}</span>
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            });
+        }
+
+        // =========================================================================
+        // 4. MOTOR VISUAL CANVAS (NAVE NEURONAL, RAYOS SINÁPTICOS Y ENEMIGOS)
+        // =========================================================================
+        const menuCanvas = document.getElementById("menu-canvas");
+        const gameCanvas = document.getElementById("game-canvas");
+
+        const stars = Array.from({ length: 45 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            size: Math.random() * 2 + 1,
+            speed: Math.random() * 0.004 + 0.001
+        }));
+
+        let animState = {
+            shipY: 0.5,
+            enemyX: 0.82,
+            enemyY: 0.5,
+            enemyAlive: true,
+            enemyHitTimer: 0,
+            laserActive: false,
+            laserProgress: 0,
+            particles: [],
+            time: 0
+        };
+
+        function triggerLaserAttack() {
+            animState.laserActive = true;
+            animState.laserProgress = 0;
+            setTimeout(() => {
+                animState.enemyAlive = false;
+                animState.enemyHitTimer = 30;
+                // Generar partículas de explosión
+                for (let i = 0; i < 24; i++) {
+                    const angle = (Math.PI * 2 * i) / 24;
+                    const speed = Math.random() * 4 + 1.5;
+                    animState.particles.push({
+                        x: animState.enemyX,
+                        y: animState.enemyY,
+                        vx: Math.cos(angle) * speed * 0.004,
+                        vy: Math.sin(angle) * speed * 0.012,
+                        life: 1.0,
+                        color: i % 2 === 0 ? '#00f3ff' : '#ffe600'
+                    });
+                }
+            }, 180);
+        }
+
+        function resetEnemyVisual() {
+            animState.enemyAlive = true;
+            animState.laserActive = false;
+            animState.particles = [];
+        }
+
+        function drawPixelShip(ctx, x, y, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Propulsor animado
+            const flame = Math.sin(animState.time * 0.4) * 4;
+            ctx.fillStyle = "#ff007f";
+            ctx.fillRect(-26 - flame, -5, 10 + flame, 10);
+            ctx.fillStyle = "#ffe600";
+            ctx.fillRect(-22 - flame * 0.5, -3, 7, 6);
+
+            // Cuerpo principal nave neuronal (Cian neón)
+            ctx.fillStyle = "#00f3ff";
+            ctx.fillRect(-16, -12, 22, 24);
+            ctx.fillRect(6, -7, 12, 14);
+            ctx.fillRect(18, -3, 8, 6);
+
+            // Alas
+            ctx.fillStyle = "#b829ea";
+            ctx.fillRect(-14, -20, 14, 8);
+            ctx.fillRect(-14, 12, 14, 8);
+
+            // Cabina
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(-4, -5, 10, 10);
+            ctx.restore();
+        }
+
+        function drawPixelEnemy(ctx, x, y, level = 1) {
+            if (!animState.enemyAlive) return;
+            ctx.save();
+            ctx.translate(x, y);
+
+            const colors = ["#ff007f", "#ffe600", "#39ff14", "#b829ea"];
+            const mainColor = colors[(level - 1) % colors.length];
+            const pulse = Math.sin(animState.time * 0.12) * 2;
+
+            ctx.fillStyle = mainColor;
+            // Núcleo estilo Space Invader neuronal
+            ctx.fillRect(-16 - pulse, -14, 32 + pulse * 2, 28);
+            ctx.fillRect(-22, -8, 44, 16);
+            // Tentáculos / dendritas
+            ctx.fillRect(-20, 14, 6, 8);
+            ctx.fillRect(-6, 14, 6, 8);
+            ctx.fillRect(8, 14, 6, 8);
+
+            // Ojos pixel
+            ctx.fillStyle = "#050510";
+            ctx.fillRect(-10, -6, 6, 6);
+            ctx.fillRect(4, -6, 6, 6);
+            ctx.restore();
+        }
+
+        function resizeCanvasToDisplaySize(canvas) {
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+                    canvas.width = Math.floor(rect.width);
+                    canvas.height = Math.floor(rect.height);
+                }
+            }
+        }
+
+        function renderCanvases() {
+            animState.time++;
+
+            // 1. Renderizar Canvas del Menú si está visible
+            if (!document.getElementById("screen-menu").classList.contains("hidden")) {
+                resizeCanvasToDisplaySize(menuCanvas);
+                const ctx = menuCanvas.getContext("2d");
+                const w = menuCanvas.width;
+                const h = menuCanvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                // Estrellas
+                ctx.fillStyle = "#00f3ff";
+                stars.forEach(s => {
+                    s.x -= s.speed;
+                    if (s.x < 0) s.x = 1;
+                    ctx.fillRect(s.x * w, s.y * h, s.size, s.size);
+                });
+
+                const shipY = h * 0.5 + Math.sin(animState.time * 0.06) * 12;
+                drawPixelShip(ctx, w * 0.25, shipY, 1.1);
+                drawPixelEnemy(ctx, w * 0.75, h * 0.5 - Math.sin(animState.time * 0.06) * 10, 1);
+            }
+
+            // 2. Renderizar Canvas de Batalla si está visible
+            if (!document.getElementById("screen-game").classList.contains("hidden")) {
+                resizeCanvasToDisplaySize(gameCanvas);
+                const ctx = gameCanvas.getContext("2d");
+                const w = gameCanvas.width;
+                const h = gameCanvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                // Cuadrícula retro sutil en el fondo
+                ctx.strokeStyle = "rgba(0, 243, 255, 0.08)";
+                ctx.lineWidth = 1;
+                for (let gx = 0; gx < w; gx += 32) {
+                    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+                }
+
+                // Estrellas en movimiento
+                stars.forEach(s => {
+                    s.x -= s.speed * 2;
+                    if (s.x < 0) s.x = 1;
+                    ctx.fillStyle = s.size > 2 ? "#ff007f" : "#00f3ff";
+                    ctx.fillRect(s.x * w, s.y * h, s.size, s.size);
+                });
+
+                const shipX = w * 0.16;
+                const shipY = h * 0.55 + Math.sin(animState.time * 0.08) * 10;
+                const enemyX = w * 0.82;
+                const enemyY = h * 0.55 + Math.cos(animState.time * 0.07) * 12;
+                animState.enemyX = 0.82;
+                animState.enemyY = 0.55;
+
+                // Dibujar Rayo Sináptico si está disparando
+                if (animState.laserActive) {
+                    animState.laserProgress = Math.min(1, animState.laserProgress + 0.14);
+                    const targetX = shipX + (enemyX - shipX) * animState.laserProgress;
+                    ctx.strokeStyle = "#39ff14";
+                    ctx.lineWidth = 6;
+                    ctx.shadowColor = "#39ff14";
+                    ctx.shadowBlur = 15;
+                    ctx.beginPath();
+                    ctx.moveTo(shipX + 24, shipY);
+                    ctx.lineTo(targetX, enemyY);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    if (animState.laserProgress >= 1) {
+                        animState.laserActive = false;
+                    }
+                }
+
+                drawPixelShip(ctx, shipX, shipY, 1.15);
+                drawPixelEnemy(ctx, enemyX, enemyY, gameState.currentLevel);
+
+                // Partículas de explosión
+                animState.particles.forEach((p, idx) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life -= 0.035;
+                    if (p.life > 0) {
+                        ctx.globalAlpha = p.life;
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(p.x * w, p.y * h, 5, 5);
+                        ctx.globalAlpha = 1;
+                    }
+                });
+                animState.particles = animState.particles.filter(p => p.life > 0);
+            }
+
+            requestAnimationFrame(renderCanvases);
+        }
+
+        // =========================================================================
+        // 5. LÓGICA DEL JUEGO Y CONTROL DE PANTALLAS
+        // =========================================================================
+        const LEVEL_NAMES = {
+            1: "NIVEL 1: CONDICIONAMIENTO",
+            2: "NIVEL 2: APRENDIZAJE COGNITIVO Y SOCIAL",
+            3: "NIVEL 3: SISTEMAS DE MEMORIA",
+            4: "NIVEL 4: OLVIDO Y NEUROBIOLOGÍA"
+        };
+
+        const QUESTIONS_PER_LEVEL = 4; // 4 niveles x 4 preguntas = 16 oleadas por partida
+        const TIME_PER_QUESTION = 25;  // 25 segundos por pregunta
+
+        let gameState = {
+            score: 0,
+            lives: 3,
+            combo: 1,
+            correctCount: 0,
+            currentWaveIndex: 0,
+            currentLevel: 1,
+            sessionQuestions: [],
+            timeLeft: TIME_PER_QUESTION,
+            timerInterval: null,
+            answered: false,
+            scoreSavedThisRun: false
+        };
+
+        function showToast(msg, icon = "⚡") {
+            const box = document.getElementById("toast-box");
+            document.getElementById("toast-text").textContent = msg;
+            document.getElementById("toast-icon").textContent = icon;
+            box.classList.remove("hidden");
+            clearTimeout(window._toastTimeout);
+            window._toastTimeout = setTimeout(() => {
+                box.classList.add("hidden");
+            }, 3000);
+        }
+
+        function switchScreen(screenId) {
+            const screens = ["screen-menu", "screen-rules", "screen-game", "screen-gameover", "screen-leaderboard"];
+            screens.forEach(id => {
+                document.getElementById(id).classList.add("hidden");
+            });
+            document.getElementById(screenId).classList.remove("hidden");
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildSessionQuestions() {
+            const selected = [];
+            for (let lvl = 1; lvl <= 4; lvl++) {
+                const pool = QUESTION_BANK.filter(q => q.level === lvl);
+                const picked = shuffleArray(pool).slice(0, QUESTIONS_PER_LEVEL);
+                selected.push(...picked);
+            }
+            return selected;
+        }
+
+        function startNewGame() {
+            audio.sfxStart();
+            clearInterval(gameState.timerInterval);
+
+            gameState = {
+                score: 0,
+                lives: 3,
+                combo: 1,
+                correctCount: 0,
+                currentWaveIndex: 0,
+                currentLevel: 1,
+                sessionQuestions: buildSessionQuestions(),
+                timeLeft: TIME_PER_QUESTION,
+                timerInterval: null,
+                answered: false,
+                scoreSavedThisRun: false
+            };
+
+            switchScreen("screen-game");
+            updateHUD();
+            loadCurrentQuestion();
+        }
+
+        function updateHUD() {
+            // Vidas
+            const livesEl = document.getElementById("hud-lives");
+            livesEl.innerHTML = "";
+            for (let i = 0; i < 3; i++) {
+                const span = document.createElement("span");
+                span.textContent = i < gameState.lives ? "❤️" : "🖤";
+                livesEl.appendChild(span);
+            }
+
+            // Nivel y Oleada
+            const q = gameState.sessionQuestions[gameState.currentWaveIndex];
+            gameState.currentLevel = q ? q.level : 4;
+            document.getElementById("hud-level").textContent = LEVEL_NAMES[gameState.currentLevel] || "NIVEL FINAL";
+            document.getElementById("hud-wave").textContent = `OLEADA ${gameState.currentWaveIndex + 1} / ${gameState.sessionQuestions.length}`;
+
+            // Combo y Score
+            const comboBadge = document.getElementById("hud-combo-badge");
+            comboBadge.textContent = `COMBO x${gameState.combo}`;
+            if (gameState.combo >= 3) {
+                comboBadge.className = "px-2 py-1 rounded bg-pink-950 border border-pink-400 font-arcade text-[9px] sm:text-[10px] text-pink-300 animate-pulse";
+            } else {
+                comboBadge.className = "px-2 py-1 rounded bg-yellow-950 border border-yellow-400 font-arcade text-[9px] sm:text-[10px] text-yellow-300";
+            }
+
+            document.getElementById("hud-score").textContent = String(gameState.score).padStart(6, '0');
+        }
+
+        function loadCurrentQuestion() {
+            clearInterval(gameState.timerInterval);
+            gameState.answered = false;
+            gameState.timeLeft = TIME_PER_QUESTION;
+            resetEnemyVisual();
+
+            const q = gameState.sessionQuestions[gameState.currentWaveIndex];
+            updateHUD();
+
+            document.getElementById("enemy-name-tag").textContent = q.enemy;
+            document.getElementById("question-category").textContent = q.category;
+            document.getElementById("question-text").textContent = q.question;
+            document.getElementById("feedback-box").classList.add("hidden");
+
+            // Mezclar opciones conservando cuál es la correcta
+            const indexedOptions = q.options.map((text, idx) => ({
+                text,
+                isCorrect: idx === q.correct
+            }));
+            const shuffledOptions = shuffleArray(indexedOptions);
+
+            const grid = document.getElementById("options-grid");
+            grid.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+
+            shuffledOptions.forEach((opt, i) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.dataset.index = i;
+                btn.dataset.correct = opt.isCorrect ? "1" : "0";
+                btn.className = "option-btn btn-arcade text-left p-3 sm:p-4 rounded-xl bg-[#131336] hover:bg-[#1c1c4d] border-2 border-cyan-500/50 hover:border-cyan-300 text-gray-100 text-xs sm:text-sm flex items-start gap-2.5 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="font-arcade text-[10px] sm:text-xs px-2 py-1 rounded bg-cyan-950 text-cyan-300 border border-cyan-400/50 shrink-0 mt-0.5">${letters[i]}</span>
+                    <span class="leading-snug">${opt.text}</span>
+                `;
+                btn.addEventListener("click", () => handleAnswer(btn, opt.isCorrect, q.explanation));
+                grid.appendChild(btn);
+            });
+
+            startQuestionTimer(q.explanation);
+        }
+
+        function startQuestionTimer(explanation) {
+            const bar = document.getElementById("timer-bar");
+            const txt = document.getElementById("timer-text");
+            bar.style.width = "100%";
+            txt.textContent = `${gameState.timeLeft}s`;
+
+            gameState.timerInterval = setInterval(() => {
+                if (gameState.answered) {
+                    clearInterval(gameState.timerInterval);
+                    return;
+                }
+                gameState.timeLeft -= 0.2;
+                if (gameState.timeLeft <= 0) {
+                    gameState.timeLeft = 0;
+                    clearInterval(gameState.timerInterval);
+                    handleTimeOut(explanation);
+                }
+                const pct = (gameState.timeLeft / TIME_PER_QUESTION) * 100;
+                bar.style.width = `${pct}%`;
+                txt.textContent = `${Math.ceil(gameState.timeLeft)}s`;
+            }, 200);
+        }
+
+        function handleTimeOut(explanation) {
+            if (gameState.answered) return;
+            gameState.answered = true;
+            audio.sfxDamage();
+
+            gameState.lives--;
+            gameState.combo = 1;
+            updateHUD();
+
+            const card = document.getElementById("question-card");
+            card.classList.add("animate-shake");
+            setTimeout(() => card.classList.remove("animate-shake"), 450);
+
+            highlightCorrectOption(null);
+            showFeedback(false, "¡TIEMPO AGOTADO!", 0, explanation);
+        }
+
+        function handleAnswer(selectedBtn, isCorrect, explanation) {
+            if (gameState.answered) return;
+            gameState.answered = true;
+            clearInterval(gameState.timerInterval);
+
+            highlightCorrectOption(selectedBtn);
+
+            if (isCorrect) {
+                audio.sfxLaserHit();
+                triggerLaserAttack();
+
+                // Cálculo de puntuación arcade: base + bonus velocidad * combo
+                const basePts = 100;
+                const speedBonus = Math.round(gameState.timeLeft * 4);
+                const earned = (basePts + speedBonus) * gameState.combo;
+
+                gameState.score += earned;
+                gameState.correctCount++;
+                gameState.combo = Math.min(4, gameState.combo + 1);
+                updateHUD();
+
+                showFeedback(true, "¡IMPULSO SINÁPTICO EXITOSO!", earned, explanation);
+            } else {
+                audio.sfxDamage();
+                gameState.lives--;
+                gameState.combo = 1;
+                updateHUD();
+
+                const card = document.getElementById("question-card");
+                card.classList.add("animate-shake");
+                setTimeout(() => card.classList.remove("animate-shake"), 450);
+
+                showFeedback(false, "¡ERROR DE CONEXIÓN!", 0, explanation);
+            }
+        }
+
+        function highlightCorrectOption(selectedBtn) {
+            const allBtns = document.querySelectorAll(".option-btn");
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove("hover:bg-[#1c1c4d]", "hover:border-cyan-300");
+                const isRight = btn.dataset.correct === "1";
+
+                if (isRight) {
+                    btn.className = "option-btn text-left p-3 sm:p-4 rounded-xl bg-green-950/80 border-2 border-green-400 text-green-100 text-xs sm:text-sm flex items-start gap-2.5 shadow-[0_0_12px_rgba(57,255,20,0.4)]";
+                } else if (btn === selectedBtn) {
+                    btn.className = "option-btn text-left p-3 sm:p-4 rounded-xl bg-pink-950/80 border-2 border-pink-500 text-pink-100 text-xs sm:text-sm flex items-start gap-2.5";
+                } else {
+                    btn.className = "option-btn text-left p-3 sm:p-4 rounded-xl bg-[#0b0b1d] border border-gray-700 text-gray-500 text-xs sm:text-sm flex items-start gap-2.5 opacity-60";
+                }
+            });
+        }
+
+        function showFeedback(isSuccess, title, points, explanation) {
+            const box = document.getElementById("feedback-box");
+            const titleEl = document.getElementById("feedback-title");
+            const ptsEl = document.getElementById("feedback-points");
+            const expEl = document.getElementById("feedback-explanation");
+            const nextBtn = document.getElementById("btn-next-question");
+
+            box.classList.remove("hidden");
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+
+            if (isSuccess) {
+                box.className = "rounded-xl p-3.5 sm:p-4 border-2 border-green-400 bg-green-950/40 space-y-2.5";
+                titleEl.className = "font-arcade text-[10px] sm:text-xs text-green-400";
+                ptsEl.textContent = `+${points} PTS`;
+                ptsEl.classList.remove("hidden");
+            } else {
+                box.className = "rounded-xl p-3.5 sm:p-4 border-2 border-pink-500 bg-pink-950/40 space-y-2.5";
+                titleEl.className = "font-arcade text-[10px] sm:text-xs text-pink-400";
+                ptsEl.classList.add("hidden");
+            }
+
+            const isGameOver = gameState.lives <= 0 || (gameState.currentWaveIndex + 1 >= gameState.sessionQuestions.length);
+            nextBtn.textContent = isGameOver ? "VER RESULTADOS ▶" : "SIGUIENTE OLEADA ▶";
+        }
+
+        function advanceWave() {
+            audio.sfxSelect();
+            if (gameState.lives <= 0) {
+                endGame(false);
+                return;
+            }
+
+            gameState.currentWaveIndex++;
+            if (gameState.currentWaveIndex >= gameState.sessionQuestions.length) {
+                endGame(true);
+            } else {
+                loadCurrentQuestion();
+            }
+        }
+
+        function endGame(completedAll) {
+            clearInterval(gameState.timerInterval);
+            switchScreen("screen-gameover");
+
+            const totalPlayed = Math.max(1, gameState.currentWaveIndex + (gameState.lives <= 0 ? 1 : 0));
+            const accuracy = Math.round((gameState.correctCount / gameState.sessionQuestions.length) * 100);
+
+            const titleEl = document.getElementById("gameover-title");
+            const subEl = document.getElementById("gameover-subtitle");
+
+            if (completedAll) {
+                titleEl.textContent = "¡MISIÓN COMPLETADA!";
+                titleEl.className = "font-arcade text-xl sm:text-3xl text-green-400 text-glow-green";
+                subEl.textContent = "SINAPSIS DOMINADA AL 100%";
+            } else {
+                titleEl.textContent = "GAME OVER";
+                titleEl.className = "font-arcade text-2xl sm:text-4xl text-pink-500 text-glow-pink";
+                subEl.textContent = "ENERGÍA NEURONAL AGOTADA";
+            }
+
+            document.getElementById("final-score").textContent = String(gameState.score).padStart(6, '0');
+            document.getElementById("final-correct").textContent = `${gameState.correctCount}/${gameState.sessionQuestions.length}`;
+            document.getElementById("final-accuracy").textContent = `${accuracy}%`;
+
+            // Verificar si entra al TOP 10
+            const recordBox = document.getElementById("new-record-box");
+            const noRecordBox = document.getElementById("no-record-box");
+            const saveBtn = document.getElementById("btn-save-score");
+
+            if (qualifiesForTop10(gameState.score)) {
+                audio.sfxNewRecord();
+                recordBox.classList.remove("hidden");
+                noRecordBox.classList.add("hidden");
+                saveBtn.disabled = false;
+                saveBtn.textContent = "💾 REGISTRAR EN TOP 10";
+                document.getElementById("initial-0").value = "A";
+                document.getElementById("initial-1").value = "A";
+                document.getElementById("initial-2").value = "A";
+            } else {
+                audio.sfxGameOver();
+                recordBox.classList.add("hidden");
+                noRecordBox.classList.remove("hidden");
+            }
+        }
+
+        // =========================================================================
+        // 6. SELECTOR DE INICIALES ARCADE (A-Z) Y EVENTOS DE INTERFAZ
+        // =========================================================================
+        const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZÑ";
+
+        function stepInitialLetter(index, direction) {
+            audio.sfxSelect();
+            const input = document.getElementById(`initial-${index}`);
+            let currentChar = (input.value || "A").toUpperCase();
+            let pos = ALPHABET.indexOf(currentChar);
+            if (pos === -1) pos = 0;
+            pos = (pos + direction + ALPHABET.length) % ALPHABET.length;
+            input.value = ALPHABET[pos];
+        }
+
+        document.querySelectorAll(".btn-letter-step").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const idx = parseInt(btn.dataset.idx, 10);
+                const dir = parseInt(btn.dataset.dir, 10);
+                stepInitialLetter(idx, dir);
+            });
+        });
+
+        document.querySelectorAll(".initial-input").forEach((input, idx) => {
+            input.addEventListener("input", (e) => {
+                const val = e.target.value.replace(/[^a-zA-ZñÑ]/g, '').toUpperCase();
+                e.target.value = val ? val.slice(-1) : "A";
+                if (val && idx < 2) {
+                    document.getElementById(`initial-${idx + 1}`).focus();
+                }
+            });
+            input.addEventListener("focus", (e) => e.target.select());
+        });
+
+        document.getElementById("btn-save-score").addEventListener("click", async () => {
+            if (gameState.scoreSavedThisRun) return;
+            gameState.scoreSavedThisRun = true;
+
+            const c0 = document.getElementById("initial-0").value || "A";
+            const c1 = document.getElementById("initial-1").value || "A";
+            const c2 = document.getElementById("initial-2").value || "A";
+            const initials = `${c0}${c1}${c2}`.toUpperCase();
+
+            const saveBtn = document.getElementById("btn-save-score");
+            saveBtn.disabled = true;
+            saveBtn.textContent = "⏳ GUARDANDO...";
+
+            audio.sfxLaserHit();
+            await submitHighScore(initials, gameState.score, gameState.currentLevel);
+
+            saveBtn.textContent = "✅ ¡RÉCORD GUARDADO!";
+            showToast(`¡${initials} registrado en el Top 10!`, "🏆");
+
+            setTimeout(() => {
+                switchScreen("screen-leaderboard");
+            }, 900);
+        });
+
+        // Botones de navegación
+        document.getElementById("btn-start-game").addEventListener("click", startNewGame);
+        document.getElementById("btn-start-from-rules").addEventListener("click", startNewGame);
+        document.getElementById("btn-play-again").addEventListener("click", startNewGame);
+        document.getElementById("btn-next-question").addEventListener("click", advanceWave);
+
+        document.getElementById("btn-how-to-play").addEventListener("click", () => {
+            audio.sfxSelect();
+            switchScreen("screen-rules");
+        });
+        document.getElementById("btn-close-rules").addEventListener("click", () => {
+            audio.sfxSelect();
+            switchScreen("screen-menu");
+        });
+
+        document.getElementById("btn-top10-nav").addEventListener("click", () => {
+            audio.sfxSelect();
+            clearInterval(gameState.timerInterval);
+            switchScreen("screen-leaderboard");
+        });
+        document.getElementById("btn-view-top10-end").addEventListener("click", () => {
+            audio.sfxSelect();
+            switchScreen("screen-leaderboard");
+        });
+        document.getElementById("btn-close-leaderboard").addEventListener("click", () => {
+            audio.sfxSelect();
+            switchScreen("screen-menu");
+        });
+        document.getElementById("btn-home-logo").addEventListener("click", () => {
+            audio.sfxSelect();
+            clearInterval(gameState.timerInterval);
+            switchScreen("screen-menu");
+        });
+
+        // Control de Sonido
+        document.getElementById("btn-sound").addEventListener("click", () => {
+            const isMuted = audio.toggleMute();
+            document.getElementById("sound-icon").textContent = isMuted ? "🔇" : "🔊";
+            showToast(isMuted ? "Sonido silenciado" : "Sonido Arcade activado", isMuted ? "🔇" : "🔊");
+        });
+
+        // Detectar si estamos en un enlace temporal de vista previa (que da error 404 fuera de tu sesión)
+        function isTemporaryPreviewUrl() {
+            const href = window.location.href || "";
+            const host = window.location.hostname || "";
+            const protocol = window.location.protocol || "";
+            return (
+                protocol === "blob:" ||
+                protocol === "file:" ||
+                protocol === "about:" ||
+                host.includes("googleusercontent.com") ||
+                host.includes("scf.usercontent") ||
+                host === "localhost" ||
+                host === "127.0.0.1" ||
+                href.startsWith("data:")
+            );
+        }
+
+        function downloadStandaloneHtml() {
+            audio.sfxSelect();
+            try {
+                const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+                const tempUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = tempUrl;
+                a.download = "NeuroArcade_PsicologiaII_CCH_UNAM.html";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(tempUrl);
+                showToast("Archivo .HTML descargado listo para subir o compartir", "⬇");
+            } catch (e) {
+                showToast("Usa la opción Compartir/Publicar de tu plataforma", "⚠️");
+            }
+        }
+
+        // Compartir enlace de forma segura evitando copiar URLs privadas temporales
+        function copyGameLink() {
+            audio.sfxSelect();
+            const modal = document.getElementById("share-modal");
+            const modalTitle = document.getElementById("share-modal-title");
+            const modalBody = document.getElementById("share-modal-body");
+            const downloadBtn = document.getElementById("btn-download-html");
+
+            if (isTemporaryPreviewUrl()) {
+                modalTitle.textContent = "⚠️ ENLACE DE VISTA PREVIA PRIVADO";
+                modalTitle.className = "font-arcade text-xs sm:text-sm text-yellow-300 text-glow-yellow";
+                downloadBtn.classList.remove("hidden");
+                modalBody.innerHTML = `
+                    <p class="text-yellow-200 font-bold">
+                        Actualmente estás viendo el juego en una ventana de vista previa temporal (<code class="text-pink-400">googleusercontent / blob / local</code>).
+                    </p>
+                    <p>
+                        Si copias la URL interna de este recuadro, tus alumnos verán un <strong class="text-pink-400">Error 404 (Not Found)</strong> porque ese enlace solo existe dentro de tu sesión privada.
+                    </p>
+                    <div class="p-3 rounded-xl bg-[#070716] border border-cyan-500/40 space-y-2 text-xs">
+                        <p class="text-cyan-300 font-bold">¿Cómo compartirlo correctamente con tu grupo?</p>
+                        <ol class="list-decimal list-inside space-y-1 text-gray-300">
+                            <li>Usa el botón <strong class="text-white">Compartir / Publicar</strong> en la esquina superior de esta plataforma para generar el enlace público oficial, o</li>
+                            <li>Descarga el archivo <strong class="text-green-400">.HTML</strong> con el botón de abajo y súbelo a Google Sites, GitHub Pages, Netlify o envíalo directo por Classroom/WhatsApp.</li>
+                        </ol>
+                    </div>
+                `;
+                modal.classList.remove("hidden");
+                return;
+            }
+
+            // Si ya está alojado en un dominio público real, copiar la URL directamente
+            downloadBtn.classList.add("hidden");
+            const publicUrl = window.location.href;
+            const tempInput = document.createElement("input");
+            tempInput.value = publicUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                showToast("¡Enlace público copiado al portapapeles!", "📋");
+            } catch (err) {
+                modalTitle.textContent = "🔗 ENLACE DEL JUEGO";
+                modalBody.innerHTML = `
+                    <p>Copia este enlace público y compártelo con tus alumnos del CCH:</p>
+                    <input type="text" readonly value="${publicUrl}" class="w-full p-2.5 rounded-lg bg-black border border-cyan-400 text-cyan-300 text-xs select-all" />
+                `;
+                modal.classList.remove("hidden");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        document.getElementById("btn-share").addEventListener("click", copyGameLink);
+        document.getElementById("btn-share-from-lb").addEventListener("click", copyGameLink);
+        document.getElementById("btn-download-html").addEventListener("click", downloadStandaloneHtml);
+        document.getElementById("btn-close-share-modal").addEventListener("click", () => {
+            audio.sfxSelect();
+            document.getElementById("share-modal").classList.add("hidden");
+        });
+        document.getElementById("btn-ok-share-modal").addEventListener("click", () => {
+            audio.sfxSelect();
+            document.getElementById("share-modal").classList.add("hidden");
+        });
+
+        // Atajos de teclado (1-4, A-D y Enter para avanzar)
+        window.addEventListener("keydown", (e) => {
+            const gameScreenVisible = !document.getElementById("screen-game").classList.contains("hidden");
+            if (!gameScreenVisible) return;
+
+            if (!gameState.answered) {
+                const keyMap = { '1': 0, 'a': 0, 'A': 0, '2': 1, 'b': 1, 'B': 1, '3': 2, 'c': 2, 'C': 2, '4': 3, 'd': 3, 'D': 3 };
+                if (e.key in keyMap) {
+                    const idx = keyMap[e.key];
+                    const btns = document.querySelectorAll(".option-btn");
+                    if (btns[idx]) btns[idx].click();
+                }
+            } else if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                document.getElementById("btn-next-question").click();
+            }
+        });
+
+        // Inicialización al cargar la página
+        window.onload = () => {
+            initFirebaseRanking();
+            renderCanvases();
+        };
+    </script>
+</body>
+</html>
